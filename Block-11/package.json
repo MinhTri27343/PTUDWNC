@@ -1,0 +1,35 @@
+{
+  "name": "block-11-doi-lich-san",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx --disable-warning=ExperimentalWarning src/main.ts --demo",
+    "start": "tsx --disable-warning=ExperimentalWarning src/main.ts",
+    "mcp:stdio": "tsx --disable-warning=ExperimentalWarning src/mcp/stdio.ts",
+    "db:reset": "tsx --disable-warning=ExperimentalWarning scripts/reset-db.ts",
+    "setup:claude": "node scripts/setup-claude.mjs",
+    "inspector": "npx -y @modelcontextprotocol/inspector -e MCP_TOKEN=demo-token npx tsx src/mcp/stdio.ts",
+    "inspector:no-token": "npx -y @modelcontextprotocol/inspector npx tsx src/mcp/stdio.ts",
+    "inspect": "npx -y @modelcontextprotocol/inspector --cli -e MCP_TOKEN=demo-token npx tsx src/mcp/stdio.ts",
+    "ping": "vite src/ui --host localhost --port 5173",
+    "test": "node --disable-warning=ExperimentalWarning --import tsx --test --test-reporter=spec \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "report": "python3 scripts/render-report.py"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}

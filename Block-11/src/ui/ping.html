@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WebMCP ping — Block-11</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    pre { background: #f4f4f4; padding: .75rem; border-radius: 6px; white-space: pre-wrap; }
+    .ok { color: #0a7a2f; } .bad { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>WebMCP ping</h1>
+  <p id="status">Đang kiểm tra…</p>
+  <p>Số lần tool <code>ping</code> được gọi: <strong id="count">0</strong></p>
+  <h2>Nhật ký</h2>
+  <pre id="log"></pre>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const log = (m) => { $('log').textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; };
+    let calls = 0;
+
+    const supported = typeof document.modelContext !== 'undefined';
+    log(`isSecureContext=${isSecureContext}`);
+    log(`document.modelContext: ${typeof document.modelContext}`);
+
+    if (!supported) {
+      $('status').innerHTML = '<span class="bad">Trình duyệt chưa có document.modelContext (bật chrome://flags/#enable-webmcp-testing rồi relaunch).</span>';
+    } else {
+      try {
+        await document.modelContext.registerTool({
+          name: 'ping',
+          description: 'Kiểm tra WebMCP: trả về pong cùng số lần gọi. Chỉ đọc, không đổi dữ liệu.',
+          inputSchema: { type: 'object', properties: { message: { type: 'string' } } },
+          annotations: { readOnlyHint: true },
+          execute: async ({ message } = {}) => {
+            calls += 1;
+            $('count').textContent = String(calls);
+            log(`ping được gọi (message=${JSON.stringify(message)})`);
+            return { pong: true, calls, echoed: message ?? null };
+          },
+        });
+        $('status').innerHTML = '<span class="ok">Đã đăng ký tool ping.</span>';
+        log('registerTool OK');
+      } catch (err) {
+        $('status').innerHTML = `<span class="bad">registerTool lỗi: ${err}</span>`;
+        log(`registerTool lỗi: ${err}`);
+      }
+    }
+  </script>
+</body>
+</html>

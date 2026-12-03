@@ -1,0 +1,106 @@
+
+> block-11-doi-lich-san@0.1.0 test
+> node --disable-warning=ExperimentalWarning --import tsx --test --test-reporter=spec "tests/**/*.test.ts"
+
+▶ REST API
+  ✔ cần đăng nhập cho booking; slot công khai thì không (46.016958ms)
+  ✔ đọc booking của mình; người khác nhận 403 (22.154041ms)
+  ✔ đổi lịch thành công: 200, version tăng (6.3815ms)
+  ✔ mã lỗi: 409 STALE_VERSION, 409 SLOT_TAKEN (kèm gợi ý), 422 TOO_LATE, 403 FORBIDDEN, 415 (11.069583ms)
+  ✔ POST /api/bookings: đặt sân mới 201; cần đăng nhập; slot kín → 409 SLOT_TAKEN (5.916625ms)
+  ✔ JSON hỏng trả 400, không phải 500 (3.929042ms)
+  ✔ route /__demo/* không tồn tại khi DEMO tắt (2.144792ms)
+✔ REST API (98.615959ms)
+▶ REST API với DEMO=1 — hai lỗi của buổi demo
+  ✔ slot bị người khác chiếm sau khi soạn nháp → 409 SLOT_TAKEN (4.188625ms)
+  ✔ booking bị huỷ trên điện thoại sau khi soạn nháp → 409 STALE_VERSION (4.671875ms)
+✔ REST API với DEMO=1 — hai lỗi của buổi demo (9.04225ms)
+▶ BookingService.reschedule
+  ✔ seed khớp bài giảng (3.600416ms)
+  ✔ đổi sang Chủ nhật 18:00 không chọn sân: giữ Sân 3 nếu trống, version tăng (0.771417ms)
+  ✔ sân cũ bị chiếm thì lấy sân trống số nhỏ nhất (1.132375ms)
+  ✔ SLOT_TAKEN khi chọn sân cụ thể đã có người, kèm gợi ý slot khác (0.817625ms)
+  ✔ SLOT_TAKEN khi cả 4 sân đều kín (0.9445ms)
+  ✔ STALE_VERSION khi bản nháp dựa trên version cũ (0.450708ms)
+  ✔ STALE_VERSION khi booking bị huỷ ở nơi khác sau khi soạn nháp (0.562ms)
+  ✔ FORBIDDEN khi đổi booking của người khác; NOT_FOUND khi không có (0.442667ms)
+  ✔ TOO_LATE: DS-1050 còn dưới 3 giờ (0.568583ms)
+  ✔ INVALID_INPUT: slot đã qua, slot ngoài giờ, trùng lịch hiện tại, sân sai (1.0865ms)
+✔ BookingService.reschedule (11.468292ms)
+▶ BookingService.book (đặt sân mới)
+  ✔ không chọn sân: lấy sân trống số nhỏ nhất, mã mới tiếp nối, thuộc người đặt (0.82975ms)
+  ✔ chọn sân đã có người → SLOT_TAKEN kèm gợi ý; giờ kín hết → SLOT_TAKEN (0.862083ms)
+  ✔ slot đã qua hoặc ngoài giờ mở cửa → INVALID_INPUT (0.347583ms)
+✔ BookingService.book (đặt sân mới) (2.123875ms)
+▶ rule N giờ — ca biên
+  ✔ đúng 3 giờ 00 phút trước giờ chơi: vẫn được đổi (0.276ms)
+  ✔ còn 2 giờ 59 phút: bị chặn (0.196709ms)
+✔ rule N giờ — ca biên (0.51125ms)
+▶ ghi có điều kiện ở tầng lưu trữ
+  ✔ ghi với version cũ trả false và không đổi gì (tránh ghi đè mù) (0.351417ms)
+  ✔ chỉ mục duy nhất chặn hai booking hiệu lực trùng slot, kể cả khi bỏ qua service (0.290583ms)
+  ✔ slot của booking đã huỷ được giải phóng (0.402041ms)
+✔ ghi có điều kiện ở tầng lưu trữ (1.087875ms)
+▶ BookingService.listFreeSlots
+  ✔ loại slot đã qua và sân đã có người (0.346125ms)
+✔ BookingService.listFreeSlots (0.37625ms)
+[audit] 2026-12-03T11:19:56.480Z xem_don_cua_toi thay mặt minh
+[audit] 2026-12-03T11:19:56.482Z dat_san DS-1051 (2026-12-13 20:00, sân 1) thay mặt minh
+[audit] 2026-12-03T11:19:56.483Z xem_don_cua_toi thay mặt minh
+[audit] 2026-12-03T11:19:56.485Z doi_lich DS-1042 → 2026-12-13 18:00, sân 3 (v8) thay mặt minh
+▶ MCP tools (in-memory)
+  ✔ công bố 4 tool; chỉ 2 tool đọc có readOnlyHint, doi_lich đánh dấu destructive (14.879583ms)
+  ✔ tra_gio_trong khớp với service, kèm hom_nay, không cần token (3.100458ms)
+  ✔ tra_gio_trong báo lỗi rõ khi ngày sai (1.682042ms)
+  ✔ không có token: xem_don_cua_toi, dat_san, doi_lich đều bị từ chối và không đổi dữ liệu (2.477916ms)
+  ✔ xem_don_cua_toi chỉ trả booking của chủ token, có phien_ban, ghi chú trong trường riêng (2.44825ms)
+  ✔ dat_san: đặt được và thấy ngay trong xem_don_cua_toi; sân kín → SLOT_TAKEN kèm gợi ý (2.107709ms)
+  ✔ doi_lich: thành công thì tăng phiên bản; dùng lại phiên bản cũ → STALE_VERSION kèm hướng dẫn (1.636541ms)
+  ✔ doi_lich theo cùng luật với web: TOO_LATE cho DS-1050, FORBIDDEN cho booking người khác, giờ sai → INVALID_INPUT (1.308834ms)
+✔ MCP tools (in-memory) (30.451125ms)
+▶ MCP Streamable HTTP + token
+  ✔ không có header: dùng được tool công khai, tool cần token bị từ chối (50.517833ms)
+[audit] 2026-12-03T11:19:56.550Z xem_don_cua_toi thay mặt minh
+  ✔ có bearer đúng: xem được đơn của mình (14.735083ms)
+  ✔ bearer sai (ví dụ token của dịch vụ khác): 401 + WWW-Authenticate, không rơi về công khai (2.655542ms)
+✔ MCP Streamable HTTP + token (68.066875ms)
+▶ WebMCP — tool của trang chi tiết booking
+  ✔ đăng ký đúng hai tool; chỉ xem_booking_dang_mo là readOnly và đánh dấu nội dung không tin cậy (1.402792ms)
+  ✔ soan_nhap_doi_lich chỉ điền nháp: không gọi mạng, báo rõ chưa lưu (0.298375ms)
+  ✔ nhận sân cụ thể (0.300208ms)
+  ✔ từ chối khi mã booking không khớp booking đang mở (nháp không gắn nhầm) (0.331ms)
+  ✔ từ chối đầu vào sai: ngày, giờ, sân; booking đã huỷ (0.188625ms)
+  ✔ xem_booking_dang_mo trả ghi chú trong trường riêng, không tự thực thi gì (0.091125ms)
+  ✔ tra_gio_trong (WebMCP) chỉ đọc, trả dữ liệu từ nguồn của trang, kiểm tra ngày (0.241416ms)
+  ✔ lỗi đăng ký (ví dụ trùng tên) không bị nuốt: registerTools trả Promise bị từ chối (0.127958ms)
+  ✔ rời trang: abort signal gỡ tool; tool cũ không còn dùng được khi không có booking mở (0.505584ms)
+✔ WebMCP — tool của trang chi tiết booking (4.536042ms)
+▶ WebMCP — dat_san: chỉ ghi sau khi người dùng bấm xác nhận
+  ✔ được đánh dấu là thao tác có hệ quả (0.673ms)
+  ✔ người dùng bấm Đặt sân → gọi book đúng 1 lần (0.930917ms)
+  ✔ người dùng không xác nhận (cancelled) → KHÔNG gọi book (0.17525ms)
+  ✔ người dùng không xác nhận (timeout) → KHÔNG gọi book (0.147166ms)
+  ✔ người dùng không xác nhận (busy) → KHÔNG gọi book (0.109583ms)
+  ✔ slot đã kín → báo ngay, không làm phiền người dùng bằng hộp xác nhận (0.072625ms)
+  ✔ đầu vào sai → ném lỗi trước khi hỏi người dùng (0.36825ms)
+  ✔ server từ chối sau khi xác nhận (người khác vừa đặt) → trả mã lỗi + gợi ý (0.24525ms)
+  ✔ dùng client.requestUserInteraction của trình duyệt nếu có (0.245125ms)
+✔ WebMCP — dat_san: chỉ ghi sau khi người dùng bấm xác nhận (3.956ms)
+▶ WebMCP — doi_lich: điền nháp, hỏi người dùng, rồi mới gửi
+  ✔ bấm Đổi lịch → nháp được điền, gửi đúng bản nháp đó 1 lần (0.398333ms)
+  ✔ bấm Huỷ → nháp vẫn trên form nhưng KHÔNG gửi (0.113ms)
+  ✔ sai mã booking đang mở (đã chuyển sang booking khác) → từ chối, không hỏi, không nháp (0.107292ms)
+  ✔ đã rời trang / booking đã huỷ → từ chối (0.181791ms)
+  ✔ server từ chối sau khi xác nhận (STALE_VERSION) → agent nhận mã lỗi (0.165125ms)
+✔ WebMCP — doi_lich: điền nháp, hỏi người dùng, rồi mới gửi (2.104958ms)
+▶ WebMCP — xem_don_cua_toi
+  ✔ chỉ đọc, ghi chú tách riêng và đánh dấu nội dung không tin cậy (0.200666ms)
+✔ WebMCP — xem_don_cua_toi (0.257792ms)
+ℹ tests 63
+ℹ suites 13
+ℹ pass 63
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 556.036792
