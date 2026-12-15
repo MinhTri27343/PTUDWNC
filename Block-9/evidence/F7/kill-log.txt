@@ -1,0 +1,10 @@
+2026-11-19T03:56:20.017Z [sender-api] MARKER sender.in_txn
+2026-11-19T03:56:20.019Z [sender-api] MARKER sender.after_commit
+2026-11-19T03:56:20.308Z [relay] MARKER relay.after_started_commit
+2026-11-19T03:56:20.308Z [receiver-api] MARKER receiver.after_commit_before_202
+2026-11-19T03:56:20.311Z [relay] MARKER relay.after_http_before_mark
+2026-11-19T03:56:20.403Z [worker] MARKER worker.in_txn
+2026-11-19T03:56:20.403Z [control] SIGKILL worker tại marker worker.in_txn
+2026-11-19T03:56:20.413Z [control] worker exited code=null signal=SIGKILL
+2026-11-19T03:56:20.701Z [control] worker started pid=17340
+2026-11-19T03:56:20.841Z [worker] MARKER worker.in_txn

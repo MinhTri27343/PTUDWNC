@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VideoSum Mail</title>
+<style>
+:root{--bg:#f1f3f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e9f2;--pri:#5b4bff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+header{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 18px;flex:none}
+.logo{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--pri),#22d3ee);display:grid;place-items:center;font-style:normal;color:#fff;font-size:13px}
+.back{color:var(--pri);font-weight:600;font-size:13px}
+.sp{flex:1}
+.acc{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;display:grid;place-items:center;font-weight:700}
+.wrap{flex:1;display:grid;grid-template-columns:210px 340px 1fr;min-height:0}
+aside{background:#fff;border-right:1px solid var(--line);padding:14px 10px}
+aside .it{display:flex;justify-content:space-between;padding:9px 12px;border-radius:9px;font-weight:600;margin-bottom:2px}
+aside .it.on{background:#eef0ff;color:var(--pri)}
+aside .it.dis{color:#b6bdcc;font-weight:500;cursor:not-allowed}
+.list{background:#fff;border-right:1px solid var(--line);overflow:auto}
+.lh{padding:14px 16px;font-weight:700;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.msg{display:grid;grid-template-columns:14px 1fr auto;gap:2px 8px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.msg:hover{background:#f8f9ff}
+.msg.sel{background:#eef0ff}
+.msg .dot{width:8px;height:8px;border-radius:50%;margin-top:7px}
+.msg.unread .dot{background:var(--pri)}
+.msg.unread .from,.msg.unread .subj{font-weight:700}
+.from{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-size:12px;color:var(--mut)}
+.subj,.prev{grid-column:2/4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prev{color:var(--mut);font-size:13px}
+.msg.new{animation:slide .5s ease,hl 2.5s ease}
+@keyframes slide{from{transform:translateX(-24px);opacity:0}}
+@keyframes hl{0%,60%{background:#fff7c2}}
+.read{overflow:auto;padding:26px 32px;background:var(--card)}
+.read h2{margin:0 0 14px;font-size:21px;letter-spacing:-.3px}
+.rh{display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.rh .av{width:40px;height:40px;background:linear-gradient(135deg,var(--pri),#22d3ee)}
+.rh small{color:var(--mut);display:block}
+.bd{white-space:pre-wrap;font-size:15px;line-height:1.7}
+.empty{color:var(--mut);text-align:center;padding:60px 28px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr;overflow:auto}aside{display:none}.list{max-height:40vh}.acc span{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>✉</i>VideoSum Mail</div>
+  <a class="back" href="/">← Quay lại ứng dụng</a>
+  <div class="sp"></div>
+  <div class="acc"><span>khachhang@videosum.local</span><div class="av">K</div></div>
+</header>
+<div class="wrap">
+  <aside>
+    <div class="it on"><span>Hộp thư đến</span><span id="cnt">0</span></div>
+    <div class="it dis"><span>Đã gửi</span></div>
+    <div class="it dis"><span>Thư rác</span></div>
+  </aside>
+  <div class="list"><div class="lh">Hộp thư đến</div><div id="items"></div></div>
+  <div class="read" id="read"></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var mails=[],sel=null,known=null,newIds={};
+var readSet={};
+try{readSet=JSON.parse(lsGet('vs_readIds')||'{}')||{}}catch(e){readSet={}}
+function fmt(ts){var d=new Date(ts);return d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}
+function saveRead(){lsSet('vs_readIds',JSON.stringify(readSet));var n=0;mails.forEach(function(m){if(readSet[m.id])n++});
+  lsSet('vs_lastSeen',String(Math.max(parseInt(lsGet('vs_lastSeen')||'0',10)||0,n)))}
+function markAll(){}
+function renderRead(){
+  var r=$('read');while(r.firstChild)r.removeChild(r.firstChild);
+  var m=mails.filter(function(x){return x.id===sel})[0];
+  if(!m){
+    if(!mails.length){var e=el('div','empty');e.appendChild(el('b',null,'Chưa có thư nào'));e.appendChild(el('span',null,'Sẽ không có thư nào đến cho tới khi một bản tóm tắt được xử lý xong. Hãy quay lại ứng dụng và bấm “Tóm tắt video”.'));r.appendChild(e)}
+    else{r.appendChild(el('div','empty','Chọn một thư để đọc'))}
+    return;
+  }
+  r.appendChild(el('h2',null,m.subject));
+  var h=el('div','rh');h.appendChild(el('div','av','V'));
+  var w=el('div');w.appendChild(el('b',null,'VideoSum <no-reply@videosum.local>'));w.appendChild(el('small',null,'Đến: '+m.to_addr+' · '+fmt(m.sent_at)));
+  h.appendChild(w);r.appendChild(h);r.appendChild(el('div','bd',m.body));
+}
+function renderList(){
+  var box=$('items');while(box.firstChild)box.removeChild(box.firstChild);
+  mails.forEach(function(m){
+    var d=el('div','msg'+(readSet[m.id]?'':' unread')+(m.id===sel?' sel':'')+(newIds[m.id]?' new':''));
+    d.appendChild(el('span','dot'));d.appendChild(el('span','from','VideoSum'));d.appendChild(el('span','tm',fmt(m.sent_at)));
+    d.appendChild(el('span','subj',m.subject));d.appendChild(el('span','prev',(m.body||'').replace(/\s+/g,' ').slice(0,90)));
+    d.onclick=function(){sel=m.id;readSet[m.id]=1;saveRead();renderList();renderRead()};
+    box.appendChild(d);
+  });
+  $('cnt').textContent=mails.length;
+}
+function poll(){
+  fetch('/api/mailbox').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){
+    if(!Array.isArray(list))return;
+    var sig=JSON.stringify(list.map(function(x){return x.id}));
+    if(known!==null){list.forEach(function(m){if(known.indexOf(m.id)<0){newIds[m.id]=1;setTimeout(function(){delete newIds[m.id]},3000)}})}
+    var changed=sig!==JSON.stringify(mails.map(function(x){return x.id}));
+    known=list.map(function(x){return x.id});mails=list;
+    if(sel===null&&mails.length&&known.length&&!changed===false){}
+    if(changed||sel===null){
+      if(sel===null&&mails.length){sel=mails[0].id;readSet[sel]=1;saveRead()}
+      renderList();renderRead();
+    }
+  }).catch(function(){});
+}
+poll();setInterval(poll,1500);
+})();
+</script>
+</body>
+</html>

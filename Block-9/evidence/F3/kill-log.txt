@@ -1,0 +1,11 @@
+2026-11-19T03:55:59.365Z [control] armed relay @ relay.after_started_commit (autoKill)
+2026-11-19T03:55:59.368Z [sender-api] MARKER sender.in_txn
+2026-11-19T03:55:59.374Z [sender-api] MARKER sender.after_commit
+2026-11-19T03:55:59.460Z [relay] MARKER relay.after_started_commit
+2026-11-19T03:55:59.460Z [control] SIGKILL relay tại marker relay.after_started_commit
+2026-11-19T03:55:59.479Z [control] relay exited code=null signal=SIGKILL
+2026-11-19T03:55:59.716Z [control] relay started pid=31336
+2026-11-19T03:56:01.126Z [relay] MARKER relay.after_started_commit
+2026-11-19T03:56:01.176Z [receiver-api] MARKER receiver.after_commit_before_202
+2026-11-19T03:56:01.183Z [relay] MARKER relay.after_http_before_mark
+2026-11-19T03:56:01.277Z [worker] MARKER worker.in_txn

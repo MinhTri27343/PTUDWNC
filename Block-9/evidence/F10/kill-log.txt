@@ -1,0 +1,8 @@
+2026-11-19T03:56:36.577Z [control] worker exited code=null signal=SIGTERM
+2026-11-19T03:56:36.586Z [sender-api] MARKER sender.in_txn
+2026-11-19T03:56:36.588Z [sender-api] MARKER sender.after_commit
+2026-11-19T03:56:36.869Z [relay] MARKER relay.after_started_commit
+2026-11-19T03:56:36.869Z [receiver-api] MARKER receiver.after_commit_before_202
+2026-11-19T03:56:36.870Z [relay] MARKER relay.after_http_before_mark
+2026-11-19T03:56:38.754Z [control] worker started pid=27948
+2026-11-19T03:56:38.861Z [worker] MARKER worker.in_txn

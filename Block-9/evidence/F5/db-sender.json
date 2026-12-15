@@ -1,0 +1,33 @@
+{
+  "jobs": [
+    {
+      "job_id": "J42",
+      "video_id": "V7",
+      "version": 1,
+      "summary": "Bản tóm tắt video V7 (phiên bản 1): giới thiệu tổng quan về hệ thống giao sự kiện tin cậy.",
+      "status": "DONE",
+      "completed_at": 1795060577648
+    },
+    {
+      "job_id": "J43",
+      "video_id": "V7",
+      "version": 2,
+      "summary": "Bản tóm tắt video V7 (phiên bản 2): bổ sung outbox, inbox và chữ ký webhook.",
+      "status": "READY",
+      "completed_at": null
+    }
+  ],
+  "outbox": [
+    {
+      "event_id": "E42",
+      "job_id": "J42",
+      "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "PENDING",
+      "next_attempt_at": 1795060577648,
+      "attempts_in_round": 0,
+      "replay_round": 0,
+      "created_at": 1795060577648
+    }
+  ],
+  "delivery_attempts": []
+}

@@ -1,0 +1,12 @@
+2026-11-19T03:55:58.243Z [control] relay exited code=null signal=SIGTERM
+2026-11-19T03:55:58.261Z [sender-api] MARKER sender.in_txn
+2026-11-19T03:55:58.263Z [sender-api] MARKER sender.after_commit
+2026-11-19T03:55:58.263Z [control] SIGKILL sender-api tại marker sender.after_commit
+2026-11-19T03:55:58.265Z [sender-api] PAUSED sender.after_commit
+2026-11-19T03:55:58.310Z [control] sender-api exited code=null signal=SIGKILL
+2026-11-19T03:55:58.628Z [control] sender-api started pid=17900
+2026-11-19T03:55:58.963Z [control] relay started pid=29056
+2026-11-19T03:55:59.078Z [relay] MARKER relay.after_started_commit
+2026-11-19T03:55:59.146Z [receiver-api] MARKER receiver.after_commit_before_202
+2026-11-19T03:55:59.152Z [relay] MARKER relay.after_http_before_mark
+2026-11-19T03:55:59.245Z [worker] MARKER worker.in_txn

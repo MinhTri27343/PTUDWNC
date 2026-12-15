@@ -1,0 +1,5 @@
+2026-11-19T03:56:17.639Z [control] relay exited code=null signal=SIGTERM
+2026-11-19T03:56:17.647Z [sender-api] MARKER sender.in_txn
+2026-11-19T03:56:17.648Z [sender-api] MARKER sender.after_commit
+2026-11-19T03:56:17.681Z [receiver-api] MARKER receiver.after_commit_before_202
+2026-11-19T03:56:17.781Z [control] relay started pid=8388

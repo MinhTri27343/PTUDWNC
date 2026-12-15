@@ -1,0 +1,40 @@
+{
+  "inbox": [
+    {
+      "source": "sender-1",
+      "event_id": "E43",
+      "payload_hash": "638723eeed91476809df86f0c6bb4e6e420d24a73bbee75727c6d0f38a077769",
+      "raw_body": "{\"event_id\":\"E43\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "PROCESSED",
+      "received_at": 1795060595586,
+      "processed_at": 1795060595874
+    },
+    {
+      "source": "sender-1",
+      "event_id": "E42",
+      "payload_hash": "38a3864c5d4354cd0ffa5b709f1b3481319937aa58c9fdd915e9e3026f49403e",
+      "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "PROCESSED",
+      "received_at": 1795060596224,
+      "processed_at": 1795060596280
+    }
+  ],
+  "video_summaries": [
+    {
+      "video_id": "V7",
+      "version": 2,
+      "summary": "Bản tóm tắt video V7 (phiên bản 2): bổ sung outbox, inbox và chữ ký webhook.",
+      "applied_count": 1,
+      "last_event_id": "E43"
+    }
+  ],
+  "mailbox": [
+    {
+      "id": 12,
+      "event_id": "E43",
+      "to_addr": "khachhang@videosum.local",
+      "subject": "[VideoSum] Video V7 đã có bản tóm tắt (phiên bản 2)",
+      "sent_at": 1795060595873
+    }
+  ]
+}

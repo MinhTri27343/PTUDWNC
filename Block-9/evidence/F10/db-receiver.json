@@ -1,0 +1,31 @@
+{
+  "inbox": [
+    {
+      "source": "sender-1",
+      "event_id": "E42",
+      "payload_hash": "15740dae1e144413745106a3251760360ff858efaa19a177c9d9545eb0105261",
+      "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "PROCESSED",
+      "received_at": 1795060596866,
+      "processed_at": 1795060598861
+    }
+  ],
+  "video_summaries": [
+    {
+      "video_id": "V7",
+      "version": 1,
+      "summary": "Bản tóm tắt video V7 (phiên bản 1): giới thiệu tổng quan về hệ thống giao sự kiện tin cậy.",
+      "applied_count": 1,
+      "last_event_id": "E42"
+    }
+  ],
+  "mailbox": [
+    {
+      "id": 13,
+      "event_id": "E42",
+      "to_addr": "khachhang@videosum.local",
+      "subject": "[VideoSum] Video V7 đã có bản tóm tắt (phiên bản 1)",
+      "sent_at": 1795060598861
+    }
+  ]
+}

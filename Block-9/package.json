@@ -1,0 +1,7 @@
+{
+  "name": "block-9-reliable-events",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node start.js", "cases": "node cases/run.js" },
+  "engines": { "node": ">=22.13" }
+}
