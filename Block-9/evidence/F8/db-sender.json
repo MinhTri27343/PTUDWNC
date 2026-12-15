@@ -1,0 +1,89 @@
+{
+  "jobs": [
+    {
+      "job_id": "J42",
+      "video_id": "V7",
+      "version": 1,
+      "summary": "Bản tóm tắt video V7 (phiên bản 1): giới thiệu tổng quan về hệ thống giao sự kiện tin cậy.",
+      "status": "DONE",
+      "completed_at": 1795060581190
+    },
+    {
+      "job_id": "J43",
+      "video_id": "V7",
+      "version": 2,
+      "summary": "Bản tóm tắt video V7 (phiên bản 2): bổ sung outbox, inbox và chữ ký webhook.",
+      "status": "READY",
+      "completed_at": null
+    }
+  ],
+  "outbox": [
+    {
+      "event_id": "E42",
+      "job_id": "J42",
+      "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "DELIVERED",
+      "next_attempt_at": 1795060594676,
+      "attempts_in_round": 1,
+      "replay_round": 1,
+      "created_at": 1795060581191
+    }
+  ],
+  "delivery_attempts": [
+    {
+      "attempt_id": 16,
+      "event_id": "E42",
+      "round": 0,
+      "attempt_no": 1,
+      "outcome": "RETRYABLE",
+      "http_status": 500,
+      "error": null,
+      "started_at": 1795060581236,
+      "finished_at": 1795060581241
+    },
+    {
+      "attempt_id": 17,
+      "event_id": "E42",
+      "round": 0,
+      "attempt_no": 2,
+      "outcome": "RETRYABLE",
+      "http_status": 500,
+      "error": null,
+      "started_at": 1795060582365,
+      "finished_at": 1795060582425
+    },
+    {
+      "attempt_id": 18,
+      "event_id": "E42",
+      "round": 0,
+      "attempt_no": 3,
+      "outcome": "RETRYABLE",
+      "http_status": 500,
+      "error": null,
+      "started_at": 1795060585543,
+      "finished_at": 1795060585555
+    },
+    {
+      "attempt_id": 19,
+      "event_id": "E42",
+      "round": 0,
+      "attempt_no": 4,
+      "outcome": "RETRYABLE",
+      "http_status": 500,
+      "error": null,
+      "started_at": 1795060594611,
+      "finished_at": 1795060594624
+    },
+    {
+      "attempt_id": 20,
+      "event_id": "E42",
+      "round": 1,
+      "attempt_no": 1,
+      "outcome": "ACKNOWLEDGED",
+      "http_status": 202,
+      "error": null,
+      "started_at": 1795060594938,
+      "finished_at": 1795060594950
+    }
+  ]
+}

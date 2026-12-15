@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist ôn tập Web nâng cao</title>
+<style>
+:root{
+  --bg:#f5f7f8; --panel:#fff; --ink:#17242b; --mute:#586971; --line:#d9e1e4;
+  --accent:#0b6b63; --accent-soft:#dcefec; --star:#a85f00; --star-soft:#fff0d2; --skip:#e3e8ea; --skip-ink:#62717a; --hover:#eef3f4;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10181c; --panel:#172227; --ink:#e4ecef; --mute:#9aabb3; --line:#2b3a41;
+  --accent:#5cc4b6; --accent-soft:#1c3b39; --star:#f0b04e; --star-soft:#3d3018; --skip:#0f161a; --skip-ink:#83939b; --hover:#1e2b31;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1180px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 40px}
+header{grid-column:1/-1;margin-bottom:20px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:68ch}
+
+nav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}
+.total{padding:0 10px 12px}
+.total b{font-size:26px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+nav a{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.35}
+nav a:hover{background:var(--hover)}
+nav a span:last-child{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav a.full span:last-child{color:var(--accent);font-weight:600}
+
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.tools input[type=search]{flex:1 1 200px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.tools button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;white-space:nowrap}
+.tools button:hover{background:var(--hover)}
+.tools button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+
+section.block{padding-top:30px;scroll-margin-top:46px}
+h2{font-size:21px;line-height:1.3;margin:0;text-wrap:balance}
+.src{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+h3{font-size:15px;margin:20px 0 6px;color:var(--mute);font-weight:600}
+ul{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:0 4px;padding:3px 8px 3px 12px;scroll-margin-top:80px}
+li+li{border-top:1px solid var(--line)}
+li>input{width:18px;height:18px;margin:10px 6px 0 0;accent-color:var(--accent);cursor:pointer}
+.name{text-align:left;background:none;border:0;padding:7px 4px;cursor:pointer;font-weight:600;border-radius:4px}
+.name:hover{color:var(--accent)}
+.acts{display:flex;align-items:center}
+/* Trạng thái: đã ôn = xanh, cần xem lại = vàng (ưu tiên hơn xanh), bỏ qua = xám gạch ngang */
+li.done{background:var(--accent-soft)}
+li.done .name{color:var(--accent)}
+li.starred{background:var(--star-soft)}
+li.starred .name{color:var(--star)}
+li.skipped{background:var(--skip)}
+li.skipped .name{color:var(--skip-ink);font-weight:400;text-decoration:line-through}
+li.skipped .exp,li.skipped .slide{color:var(--skip-ink)}
+li.skipped>input{opacity:.45}
+.skip{background:none;border:1px solid transparent;border-radius:4px;padding:3px 8px;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.skip:hover{border-color:var(--mute)}
+.skip[aria-pressed=true]{background:var(--skip-ink);color:var(--panel)}
+.mode{display:flex}
+.mode button:first-child{border-radius:6px 0 0 6px}
+.mode button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.tools .mode button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.slide{font-size:14px;padding:8px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.star{background:none;border:0;cursor:pointer;width:34px;height:38px;font-size:19px;line-height:1;color:var(--mute);border-radius:4px}
+.star:hover{background:var(--hover)}
+.star[aria-pressed=true]{color:var(--star)}
+.exp{grid-column:2/-1;margin:0;padding:0 4px 10px;color:var(--ink);max-width:72ch;display:none}
+li.open .exp{display:block}
+li.flash{outline:2px solid var(--accent);outline-offset:-2px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+.q b{display:block}
+.q p{margin:4px 0 8px;max-width:72ch}
+.q .refs a{display:inline-block;margin:0 14px 4px 0;font-size:15px}
+.empty{padding:40px 0;color:var(--mute)}
+[hidden]{display:none!important}
+footer{margin-top:36px;color:var(--mute);font-size:14.5px;max-width:72ch}
+footer button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
+@media (max-width:860px){
+  .page{grid-template-columns:minmax(0,1fr);padding:20px 14px 60px}
+  nav{position:static;max-height:none;margin-bottom:8px}
+  .tools input[type=search]{flex-basis:100%}
+  .tools button{padding:6px 9px;font-size:14px}
+  li{grid-template-columns:auto minmax(0,1fr)}
+  .acts{grid-column:2}
+  h1{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+@media print{nav,.tools,.star,footer button{display:none}.page{display:block}.exp{display:block}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Checklist ôn tập Web nâng cao</h1>
+  <p>Tự giải thích concept trước, rồi bấm vào tên để đối chiếu. Link bên phải mở đúng slide gốc. Mức Rút gọn gồm các concept trọng tâm cho thi cuối kỳ. Mục bỏ qua không tính vào tiến độ. Tiến độ lưu trong trình duyệt này.</p>
+</header>
+<nav aria-label="Danh sách bài">
+  <div class="total"><b id="tot"></b><div class="bar"><i id="totbar"></i></div></div>
+  <div id="toc"></div>
+</nav>
+<main>
+  <div class="tools">
+    <div class="mode" role="group" aria-label="Mức độ">
+      <button data-m="core" aria-pressed="true">Rút gọn</button><button data-m="full" aria-pressed="false">Đầy đủ</button>
+    </div>
+    <input type="search" id="q" placeholder="Tìm concept, ví dụ: saga, PKCE, 202" aria-label="Tìm concept">
+    <button data-f="todo" aria-pressed="false">Chưa ôn</button>
+    <button data-f="star" aria-pressed="false">★ Cần xem lại</button>
+    <button id="all" aria-pressed="false">Hiện giải thích</button>
+  </div>
+  <div id="list"></div>
+  <p class="empty" id="empty" hidden></p>
+  <footer>Phần giải thích được tóm tắt từ slide của thầy. Trang gốc không có thư mục w5 và không có slide Block 1. <button id="reset">Xóa toàn bộ tiến độ</button></footer>
+</main>
+</div>
+
+<!-- Dữ liệu: "# id | tên bài | file | nguồn", "## nhóm", còn lại "slide | concept | giải thích"; dấu * ở đầu = thuộc mức Rút gọn -->
+<script type="text/plain" id="data">
+# b2 | Block 2. API composition: BFF và GraphQL | w2/block-02-api-composition.html | Tuần 2 | w2/block-02-assignment.html
+## Vấn đề của client tự ghép dữ liệu
+*3 | Request waterfall | Request sau phải chờ dữ liệu của request trước (Order cần userId, Product cần productId), nên thời gian chờ là tổng các request nối tiếp.
+4 | Round trip | Mỗi request tốn một lượt đi về qua mạng của browser. Nhiều round trip thì màn hình hoàn tất chậm.
+*4 | Over-fetching | API trả nhiều trường hơn màn hình cần.
+*4 | Under-fetching | API trả thiếu trường cần, client phải gọi thêm request khác.
+5 | Nhiều client, mỗi client một tập trường | Mobile, dashboard và widget cần bộ trường khác nhau. Một response chung thì nơi thừa, nơi thiếu.
+## Ba mức can thiệp
+8 | Song song hóa request độc lập | Các request không phụ thuộc nhau được gọi cùng lúc. Dependency thật thì vẫn phải chờ.
+8 | Batch endpoint | Một request lấy nhiều item, ví dụ GET /products?ids=3,5, thay cho nhiều request lẻ.
+*9 | BFF (Backend for Frontend) | Server thuộc một frontend cụ thể, gọi các service rồi ghép thành một response đúng trường màn hình cần. BFF chỉ nên mapping cho hiển thị, quy tắc nghiệp vụ vẫn nằm ở service.
+*11 | Đánh đổi của BFF | Browser còn 1 request, response khớp màn hình. Đổi lại: mỗi client cần một endpoint riêng, và fan-out nội bộ không tự giảm.
+12 | Chọn trường bằng tham số REST | fields=id,status&expand=product. Server phải tự viết phần phân tích tham số, kiểm tra trường và giới hạn độ sâu.
+## GraphQL
+*13 | GraphQL query | Client gửi query nêu trường cần, server trả đúng cấu trúc đó trên cùng một endpoint.
+15 | Schema | Khai báo các kiểu và truy vấn được phép. Client mới chỉ cần query mới nếu trường đã có trong schema.
+15 | Resolver | Hàm lấy dữ liệu cho một trường, từ service, DB hoặc loader. Resolver của Order.product chạy một lần cho mỗi order.
+*16 | Đánh đổi của GraphQL | Linh hoạt cho nhiều client. Đổi lại: phải kiểm soát N+1, giới hạn độ sâu và cost của query; cache theo URL khó vì query thường gửi bằng POST.
+16 | Lỗi trong errors dù HTTP 200 | GraphQL có thể trả data kèm errors trong cùng response, nên client không được chỉ nhìn HTTP status.
+*17 | N+1 | 1 lần lấy danh sách, rồi N lần lấy chi tiết từng item. Browser chỉ gửi 1 request nhưng bên trong có 1 + N thao tác. BFF cũng có thể gặp.
+*18 | Batching và dedup | Dedup bỏ ID trùng (3, 3, 5, 3 còn 3 và 5); batching gom thành một call.
+18 | Request-scoped loader | Gom các key của resolver trong phạm vi một request, không giữ cache giữa các request để tránh rò dữ liệu giữa các user.
+18 | Mapping kết quả theo key | Kết quả batch có thể khác thứ tự yêu cầu, nên phải ghép lại bằng productId. Ghép sai thì đơn hiện nhầm sản phẩm dù status 200.
+## Chọn và đo
+*20 | Khi nào chọn BFF, khi nào chọn GraphQL | Ít client, màn hình ổn định: BFF. Nhiều client, tổ hợp trường thay đổi: GraphQL hoặc chọn trường bằng tham số REST.
+10 | Partial response | Khi một service con lỗi, contract phải nói rõ: thất bại toàn bộ, hay trả một phần có đánh dấu lỗi. Không điền giá trị giả.
+21 | Đo đúng đại lượng | Số request của browser không cho biết số query nội bộ; số query không cho biết thời gian hoàn tất. So sánh phải cùng dữ liệu, cùng trường, cùng chế độ cache.
+
+# b3 | Block 3. REST và gRPC | w2/block-03-rest-grpc.html | Tuần 2 | w2/block-03-assignment.html
+## Hai boundary và hai mô hình
+*3 | Boundary ngoài và boundary trong | Browser gọi Order API là boundary ngoài (không biết ai đang gọi, phải giữ URL, status, body). Order API gọi Inventory là boundary trong (đổi giao thức được).
+5 | REST | Phong cách quanh resource: HTTP method trên URL, kết quả là HTTP status và body.
+5 | RPC | Gọi một thao tác từ xa như gọi hàm: message vào, message ra, kèm status của lời gọi.
+*18 | Order API là adapter | Nhận REST, gọi gRPC, ánh xạ lỗi và kết quả. Nhờ vậy browser API không đổi khi Inventory chuyển sang gRPC.
+6 | Ánh xạ lỗi gRPC sang HTTP | INVALID_ARGUMENT: 400; DEADLINE_EXCEEDED: 504; UNAVAILABLE: 503. Lỗi nghiệp vụ (thiếu hàng) không được rơi thành 500.
+## Protobuf và gRPC
+7 | Protocol Buffers | Ngôn ngữ mô tả message trong file .proto, kèm quy tắc mã hóa nhị phân và sinh code cho từng ngôn ngữ.
+7 | Field number (tag) | Định danh của field trên wire. Tên field không nằm trong payload, nên không được đổi số sau khi đã dùng.
+9 | Wire format | Mỗi field là một tag (field number và wire type) kèm giá trị. Payload nhỏ hơn JSON vì không chứa tên field.
+10 | Sinh code, stub | protoc hoặc buf sinh message class, interface cho server và stub cho client. Client gọi stub như một hàm.
+11 | gRPC | Framework RPC chạy trên HTTP/2, thường dùng protobuf, có status code riêng, metadata và deadline.
+11 | Metadata | Cặp key-value đi kèm lời gọi, ví dụ operation ID hoặc version của client.
+12 | Bốn kiểu gọi gRPC | Unary (1-1), server streaming (1-nhiều), client streaming (nhiều-1), bidirectional (nhiều-nhiều).
+*13 | Deadline | Thời điểm tối đa client chờ. Quá hạn nhận DEADLINE_EXCEEDED, nhưng thao tác ghi có thể đã chạy xong, nên retry cần idempotency.
+18 | gRPC-Web | Browser không gọi được gRPC native vì không kiểm soát được khung HTTP/2 và trailer. gRPC-Web là biến thể cần proxy hoặc server hỗ trợ.
+## Tiến hóa schema và tương thích
+*15 | Quy tắc thay đổi schema | Thêm field với tag mới: tương thích, client cũ bỏ qua. Xóa field: phải reserve tag và tên. Đổi số tag hoặc kiểu: thường phá.
+*14 | Thay đổi additive | Chỉ thêm, giữ nguyên số, kiểu và nghĩa của field cũ. Client v1 vẫn chạy với server v2.
+*16 | Field presence (optional) | Không có presence thì 0 và vắng mặt không phân biệt được. Dùng optional để biết field đã được đặt hay chưa.
+*17 | Wire-compatible và business-compatible | Wire-compatible: giải mã được. Business-compatible: hai bên hiểu cùng nghĩa. Đổi nghĩa quantity từ sản phẩm sang thùng vẫn giải mã được nhưng sai nghiệp vụ.
+*20 | Khi nào chọn REST, khi nào chọn gRPC | API cho browser và bên thứ ba: REST/JSON. Service nội bộ cùng toolchain hoặc cần streaming: gRPC. Ít service, ít lời gọi: REST đủ dùng.
+
+# b4 | Block 4. Xác thực server với server, JWT | w3/api-security-interactive.html | Tuần 3, phần A và B | w3/block-04-assignment.html
+## Server gọi server
+4 | Hai lớp bảo vệ API nội bộ | Lớp mạng (port nội bộ, firewall) cho biết request đến từ máy nào. Lớp ứng dụng (chữ ký) cho biết request có đúng do Order Service tạo không.
+5 | API key tĩnh | Giống nhau ở mọi request, không gắn với nội dung. Ai có key thì sửa body, đổi path hay gửi lại đều được.
+*6 | Chữ ký HMAC | Băm method, path, timestamp, nonce và hash của body cùng shared secret. Secret không đi kèm request; sửa phần nào thì chữ ký sai.
+6 | Timestamp và cửa sổ chấp nhận | Request cũ hơn cửa sổ (ví dụ 60 giây) bị từ chối, giới hạn thời gian gửi lại.
+*6 | Nonce và replay attack | Mỗi request một giá trị dùng một lần. Server nhớ nonce ít nhất bằng cửa sổ timestamp để chặn bản sao nguyên vẹn.
+15 | So sánh thời gian hằng số | So chữ ký bằng hàm không dừng sớm, để thời gian phản hồi không lộ thông tin về chữ ký đúng.
+*8 | Chữ ký bằng cặp khóa | Ký bằng private key, kiểm bằng public key (ES256, Ed25519, RS256). Bên kiểm không tạo được chữ ký.
+10 | Rủi ro khi verifier bị lộ khóa | HMAC: lộ ở verifier nào cũng ký được như caller. Cặp khóa: chỉ lộ public key, kẻ tấn công chỉ kiểm được.
+*15 | Khi nào chọn HMAC, khi nào chọn cặp khóa | Hai bên tin nhau, ít service: HMAC. Nhiều verifier hoặc đối tác ngoài cần bằng chứng khi tranh chấp: cặp khóa.
+8 | JWKS | Danh sách public key dạng JSON, mỗi khóa có kid. Bên kiểm tải về để tự kiểm chữ ký.
+*14 | Xoay khóa với kid | Thêm public key k2 ở bên nhận, đổi bên gửi sang ký bằng k2, chờ hết request cũ rồi mới gỡ k1. Sai thứ tự thì request hợp lệ bị từ chối.
+12 | Khi nào phải đổi khóa | Định kỳ (phòng khóa lộ mà chưa biết), khi người giữ khóa rời đi, và ngay khi xác nhận bị lộ.
+## Client gọi server
+17 | Session ID | Chuỗi ngẫu nhiên, dữ liệu phiên nằm ở server. Mỗi request phải tra kho session, nhưng thu hồi có hiệu lực ngay.
+18 | Cấu tạo JWT | header.payload.signature. Payload ai cũng decode đọc được; chữ ký chỉ bảo đảm không bị sửa.
+*18 | Kiểm tra JWT | Kiểm chữ ký, alg trong danh sách cho phép (chặn alg=none), iss, aud, exp trước khi tin bất kỳ claim nào.
+*17 | Session và JWT | JWT không cần tra kho hay gọi Auth nên nhiều service kiểm được. Cái giá: token đã phát dùng được tới exp.
+20 | Đánh đổi khi chọn TTL | TTL ngắn thì phải đăng nhập lại nhiều; TTL dài thì token lộ dùng được lâu. Một token không giữ được cả hai mức thấp.
+*21 | Access token và refresh token | Access token ngắn hạn gửi tới API. Refresh token dài hạn chỉ gửi tới Auth để xin access mới; là chuỗi ngẫu nhiên, DB chỉ lưu hash.
+*22 | Refresh token rotation, token family | Mỗi refresh token dùng một lần. Token đã dùng xuất hiện lại nghĩa là hai bên cùng giữ, server thu hồi cả family.
+23 | Nơi lưu token | localStorage: XSS đọc được. Cookie HttpOnly: JS không đọc được nhưng cần chống CSRF. Bộ nhớ RAM: hợp cho access token ngắn. Hoặc chỉ giữ ở BFF.
+23 | XSS và CSRF | XSS: script lạ chạy trong trang, đọc được dữ liệu JS đọc được. CSRF: trang khác khiến trình duyệt tự gửi request kèm cookie; chống bằng SameSite và kiểm Origin.
+*24 | Thu hồi JWT | Kiểm offline thì sau logout token vẫn dùng được tới exp. Muốn chặn ngay: introspection hoặc denylist theo jti, đổi lại thêm một lần tra cứu mỗi request.
+
+# b5 | Block 5. OAuth2 và ủy quyền | w3/api-security-interactive.html | Tuần 3, phần C | w3/block-05-assignment.html
+## Khung OAuth2
+25 | Vì sao không đưa mật khẩu cho bên thứ ba | Taxi có toàn quyền như Alice, không gỡ riêng được, hỏng khi có OTP, và log không tách được ai thao tác.
+26 | OAuth2 là khung ủy quyền | Người dùng cho ứng dụng gọi API thay mình mà không đưa mật khẩu. Ứng dụng nhận token có phạm vi, có hạn và thu hồi được.
+*27 | Bốn vai trò | Resource owner (Alice), client (Taxi server), authorization server (Wallet AS), resource server (Wallet API). Trình duyệt chỉ là user-agent.
+28 | Confidential client và public client | Confidential chạy trên server, giữ được client secret. Public (SPA, mobile, TV) thì không, vì ai cài app cũng trích được mã.
+*34 | Scope | Danh sách quyền client xin. Thao tác ngoài scope bị 403 insufficient_scope.
+34 | Consent | Trang của AS hỏi người dùng có cấp quyền không. Người dùng có thể bỏ từng quyền hoặc từ chối.
+28 | Front channel và back channel | Front: đi qua trình duyệt, người dùng và phần mềm trên máy thấy được. Back: request trực tiếp giữa hai server.
+28 | redirect_uri | Phải khớp chính xác URL đã đăng ký. Không khớp thì AS báo lỗi tại trang của mình, không redirect, để code không bị gửi cho người khác.
+29 | JWT, refresh token và OAuth2 khác nhau thế nào | JWT là định dạng token. Refresh token là cơ chế gia hạn. OAuth2 là khung ủy quyền dùng cả hai.
+38 | OpenID Connect và ID token | Lớp đăng nhập trên OAuth2, trả lời "người dùng là ai". ID token dành cho client đọc, không gửi tới API.
+*38 | Opaque token và introspection | Token là chuỗi ngẫu nhiên, resource server phải hỏi AS (RFC 7662) để biết còn hiệu lực không.
+## Các grant
+*31 | Cây chọn grant | Không có người dùng: Client Credentials. Thiết bị khó nhập liệu: Device. Còn lại: Authorization Code + PKCE. Chạy khi người dùng vắng mặt: thêm refresh token.
+*32 | Authorization Code | AS trả code dùng một lần qua trình duyệt; client đổi code lấy token qua back channel, nên token không đi qua trình duyệt.
+*33 | PKCE | Gửi code_challenge = SHA-256(verifier) khi xin code, gửi verifier khi đổi. Chặn được code mà không có verifier thì không đổi được token.
+*32 | Tham số state | Chuỗi ngẫu nhiên lưu trong session, so lại ở callback. Chống CSRF, ví dụ gắn ví kẻ tấn công vào tài khoản của Alice.
+*35 | Client Credentials | Token đại diện chính client, không có người dùng, không nên kèm refresh token. Dùng cho job nền, server gọi server.
+*36 | Refresh token và offline_access | Cho phép client gọi API khi người dùng vắng mặt. Chỉ có khi người dùng đồng ý, và đổi phải kèm client secret.
+37 | Device Authorization | Thiết bị hiện mã, người dùng đăng nhập trên điện thoại, thiết bị hỏi /token định kỳ tới khi có token. Dùng cho TV, CLI.
+30 | Implicit và Password grant | Không dùng nữa theo RFC 9700. Implicit để lộ token trong URL; Password để client thấy mật khẩu.
+
+# b6 | Block 6. Authorization và access control | w4/block-06-authorization-interactive.html | Tuần 4
+## Nền tảng
+3 | Ba lớp kiểm tra của một request | Token hợp lệ (authentication), token có scope, rồi quyền trên đúng object. Thiếu lớp cuối là lỗi IDOR/BOLA.
+*4 | Authentication, scope và authorization | Authentication: người gọi là ai. Scope: token được cấp quyền gì. Authorization: người này có được làm việc này trên resource này không.
+*5 | 401, 403 và 404 | 401: chưa xác thực được. 403: đã xác thực nhưng không được phép. 404: không có resource, hoặc cố ý che sự tồn tại.
+6 | Deny by default | Route chưa khai báo policy thì từ chối. Nhờ vậy route mới quên policy không làm lộ dữ liệu.
+*6 | Least privilege | Chỉ cấp quyền tối thiểu cần dùng, để thu hẹp thiệt hại khi token lộ.
+## Lỗ hổng
+*7 | IDOR / BOLA | Server trả object theo ID do client gửi mà không kiểm người gọi có quyền trên object đó. UUID khó đoán không thay được kiểm quyền.
+9 | BFLA | Gọi chức năng vượt quyền bằng request trực tiếp. Ẩn nút trên giao diện không ngăn được; server phải kiểm role.
+10 | Leo thang ngang và dọc | Ngang: đọc dữ liệu của người cùng mức quyền. Dọc: dùng chức năng của role cao hơn.
+*16 | Dữ liệu client tự khai | Không tin userId, role, tenantId trong body hay header. Identity lấy từ token, role và tenant lấy từ DB.
+## Mô hình access control
+11 | ACL | Quyền ghi trên từng resource cho từng người. Hợp với ngoại lệ lẻ; số mục tăng nhanh theo người nhân tài liệu.
+*11 | RBAC | Quyền gắn với role (Viewer, Member, Owner). Gọn, nhưng không biểu diễn được điều kiện riêng của từng task.
+*11 | ABAC | Quyền theo thuộc tính: assignee, status, giờ truy cập, IP. Thuộc tính phải do server giữ.
+*11 | ReBAC | Quyền theo quan hệ: người dùng thuộc nhóm, nhóm được chia sẻ thư mục, thư mục chứa tài liệu. Ví dụ OpenFGA.
+14 | Chọn và kết hợp mô hình | "Member chỉ sửa task được giao khi còn Open" cần RBAC, ReBAC và ABAC cùng lúc.
+23 | Permission matrix | Bảng role nhân action. Mỗi ô sinh ít nhất một test.
+## Kiến trúc
+15 | PEP và PDP | PEP chặn thao tác (code của API). PDP đánh giá allow(subject, action, resource, context) và trả ALLOW hoặc DENY.
+*17 | Đặt kiểm quyền ở business layer | REST, export, job đều đi qua cùng một điểm kiểm. Đặt ở từng controller thì route nào quên là lọt.
+18 | Kiểm quyền trong truy vấn danh sách | Đưa điều kiện vào câu SQL (JOIN project_members) thay vì kiểm từng dòng, tránh N+1.
+*19 | Cache quyền và thu hồi | Cache làm quyền đã gỡ vẫn còn hiệu lực tới hết TTL. Dùng TTL ngắn và xóa cache khi đổi quyền.
+24 | Tenant boundary | Tenant của người gọi phải trùng tenant của resource. Role Admin không thay thế điều kiện này.
+25 | Test cho phép và test từ chối | Cần cả hai loại. Trả 403 cho mọi request vẫn qua hết test từ chối nhưng là bản sửa sai.
+
+# b7 | Block 7. Giao dịch phân tán và Saga | w6/block-07-saga-interactive.html | Tuần 5 (thư mục w6)
+## Giới hạn của transaction cục bộ
+3 | Transaction, COMMIT, ROLLBACK | Nhóm lệnh ghi được lưu hết hoặc không lưu gì. Sập giữa chừng thì DB tự hủy phần chưa commit.
+*6 | Ranh giới của local ACID | Một transaction chỉ bao DB của chính nó. Order rollback không gỡ được charge đã commit ở Payment.
+4 | Database per service | Mỗi service sở hữu DB riêng, dữ liệu qua ranh giới bằng API. Vì vậy không có COMMIT chung.
+## 2PC và 3PC
+*7 | 2PC (two-phase commit) | Coordinator hỏi mọi participant có commit được không, rồi mới gửi quyết định chung.
+8 | Pha prepare | Participant ghi trạng thái prepared bền vững, giữ khóa, rồi vote YES hoặc NO. Đã YES thì mất quyền tự hủy.
+9 | Pha decision và decision log | Đủ YES thì COMMIT, có một NO thì ABORT. Quyết định phải ghi bền vững trước khi gửi đi.
+10 | In-doubt | Participant đã vote YES nhưng không nhận được quyết định. Không được tự commit hay tự abort, chỉ có chờ là an toàn.
+*12 | Blocking của 2PC | Coordinator dừng thì participant phải giữ khóa và tài nguyên cho tới khi nó phục hồi.
+13 | 3PC và giới hạn | Thêm pha PreCommit để bớt chờ. Khi mạng bị chia cắt, hai nhóm vẫn có thể quyết định ngược nhau.
+14 | Vì sao checkout không dùng 2PC | Cổng thanh toán không có API prepare. Ba lời gọi HTTP liên tiếp không phải 2PC vì mỗi bên commit ngay.
+## Saga
+*15 | Saga | Chuỗi bước, mỗi bước commit trong DB của mình. Một bước lỗi thì chạy bước bù cho những gì đã commit.
+*17 | Compensation không phải rollback | Bước bù là thao tác nghiệp vụ mới (refund), giữ lịch sử cũ. Không xóa dòng charge.
+*17 | Thứ tự bù | Chỉ bù tác động đã commit. Sau khi charge xong mà confirm lỗi: refund trước, release sau.
+*18 | Orchestration | Một orchestrator quyết định mọi bước và ghi tiến trình vào Saga record. Đọc một bản ghi là biết đơn ở đâu.
+*18 | Choreography | Mỗi service nghe sự kiện và tự phản ứng. Không có bộ điều khiển trung tâm, phải ghép trạng thái từ nhiều service.
+## Phục hồi
+20 | Durable intent | Ghi ý định và operation ID vào DB trước khi gọi, để sau khi sập biết mình đang làm dở việc gì.
+*20 | Operation ID và idempotency | Gọi lại với cùng ID thì nhận kết quả cũ, không tạo tác động thứ hai. Dùng ID mới có thể thu tiền hai lần.
+*21 | Timeout không có nghĩa là thất bại | Hết giờ chỉ nghĩa là chưa biết kết quả. Phải query hoặc replay theo cùng ID.
+22 | Trạng thái RECOVERING | Giữ đơn ở trạng thái chưa rõ cho tới khi có bằng chứng. NOT_FOUND chỉ là kết luận nếu contract bảo đảm request cũ không thể commit về sau.
+*24 | State machine và guard | Guard chặn chuyển trạng thái khi thiếu bằng chứng, ví dụ không CANCELLED khi refund chưa xong.
+24 | Trạng thái COMPENSATING | Đang bù, còn việc chưa xong và được lưu bền vững. Chỉ báo CANCELLED khi đã bù đủ.
+30 | Chấm bằng snapshot ba DB | HTTP response đúng chưa đủ. Phải đối chiếu Order, Inventory và ledger của Payment.
+
+# b8 | Block 8. Message broker và xử lý bất đồng bộ | w7/block-08-broker-interactive.html | Tuần 6 (thư mục w7)
+## Queue và 202
+*6 | Vì sao dùng queue | Client không chờ xử lý xong, worker tắt thì message vẫn nằm chờ, thêm worker để chia việc. Đổi lại phải lo trùng, retry và thứ tự.
+5 | RPC qua broker và giao việc cho worker | RPC qua broker: client vẫn chờ kết quả qua reply queue và correlation_id. Giao việc: trả 202 ngay, client hỏi trạng thái sau.
+*8 | 202 Accepted và status_url | Lời hứa yêu cầu đã được nhận và sẽ được xử lý. Phải kèm đường dẫn để hỏi trạng thái.
+*8 | Publisher confirm | Broker báo đã lưu message. API chờ tín hiệu này rồi mới trả 202; không có thì trả 503.
+8 | Durable queue và persistent message | Thiếu một trong hai thì broker khởi động lại là mất message, dù đã confirm.
+7 | Vòng đời message | ready, unacked khi đã giao cho worker, rồi bị xóa khi ack, hoặc quay về ready khi worker sập.
+## Ack và mức bảo đảm
+*9 | Ack sau commit | Worker commit DB rồi mới ack. Auto-ack thì worker sập là mất việc, job kẹt ở QUEUED.
+10 | At-most-once | Ack trước khi làm xong. Có thể mất việc, không bị lặp.
+*10 | At-least-once | Ack sau commit. Không mất việc, nhưng message có thể đến nhiều lần.
+10 | Exactly-once | Chỉ đúng trong phạm vi sản phẩm cam kết (ví dụ trong Kafka). Không bao được lời gọi LLM hay email.
+*9 | Consumer idempotent | Kiểm trạng thái job, UNIQUE(job_id), lần nhận lại ghi DUPLICATE rồi ack. Không dựa vào cờ redelivered.
+## Retry và DLQ
+*12 | Lỗi tạm thời và lỗi vĩnh viễn | 429, 503, deadlock: thử lại. Dữ liệu sai, video không có âm thanh: thử lại vẫn lỗi, đưa vào DLQ.
+*11 | Retry có backoff và giới hạn | Chờ 1, 3, 9 giây, tối đa 4 lần, đếm trong DB. Không nack về queue ngay vì sẽ dồn request vào dịch vụ đang quá tải.
+*11 | Dead letter queue (DLQ) | Giữ message không xử lý được kèm loại lỗi và số lần thử. Job chuyển DEAD_LETTERED để client biết.
+11 | Replay message | Sửa nguyên nhân xong đưa message về queue chính, giữ nguyên message_id.
+## Nhiều worker
+13 | Competing consumers | Nhiều worker cùng đọc một queue, mỗi message chỉ giao cho một worker.
+14 | Prefetch | Số message chưa ack tối đa mỗi worker giữ. Nhỏ thì chia đều và ít giao lại; lớn thì worker đỡ chờ.
+15 | Thứ tự giao khác thứ tự commit | Việc giao trước có thể xong sau và ghi đè bản mới.
+*15 | Giữ thứ tự bằng key hoặc version | Cùng video_id vào cùng partition, hoặc chỉ cập nhật khi version mới hơn bản trong DB.
+*8 | Dual-write | Ghi DB và publish message là hai bước rời. Sập ở giữa thì job có mà message không. Block 9 giải bằng outbox.
+
+# b9 | Block 9. Outbox, inbox và webhook | w8/block-09-reliable-events-interactive.html | Tuần 7 (thư mục w8)
+## Phía gửi
+6 | Hai kiểu lỗi dual-write | Commit trước gửi sau: mất sự kiện. Gửi trước commit sau: báo sự kiện cho dữ liệu đã rollback. Gọi HTTP trong transaction cũng không sửa được.
+*9 | Transactional outbox | Ghi thay đổi nghiệp vụ và dòng outbox trong cùng một transaction. Có DONE thì luôn có sự kiện chờ gửi.
+*9 | Relay | Process đọc dòng PENDING, gửi ngoài transaction, nhận 2xx rồi mới đánh dấu DELIVERED. Vẫn có thể gửi trùng.
+10 | Attempt STARTED và UNKNOWN | Commit STARTED trước khi gửi. Relay chết giữa chừng thì lúc restart đóng attempt bằng UNKNOWN rồi lên lịch gửi tiếp.
+*12 | event_id và attempt_id | event_id nhận diện sự kiện, không đổi khi gửi lại. attempt_id nhận diện một lần gửi, đổi mỗi lần.
+## Webhook
+11 | Webhook | Hệ thống phát sự kiện chủ động gửi HTTP request tới endpoint đã thỏa thuận.
+*13 | Phân loại phản hồi của receiver | 2xx: DELIVERED. Timeout, lỗi kết nối, 429, 5xx: retry. 3xx và 4xx khác: DEAD.
+*14 | Retry theo next_attempt_at | Lịch chờ nằm trong DB nên relay restart vẫn giữ đúng lịch. 429 có Retry-After thì chờ ít nhất chừng đó.
+14 | DEAD và replay | Hết lượt thì DEAD, không xóa. Replay giữ event_id và raw body, tạo timestamp, chữ ký và attempt mới.
+*15 | Chữ ký webhook trên raw body | HMAC trên timestamp và raw body, kiểm trước khi parse JSON. Parse rồi serialize lại có thể đổi byte làm sai chữ ký.
+15 | HMAC không chặn được bản sao | Bản sao nguyên vẹn trong cửa sổ 300 giây vẫn hợp lệ. Inbox mới là chỗ chặn lặp.
+## Phía nhận
+*17 | Inbox | Lưu sự kiện với UNIQUE(source, event_id), commit rồi mới trả 202. Bản sao trả 202 mà không thêm dòng; cùng ID khác payload trả 409.
+*18 | PROCESSED cùng transaction với nghiệp vụ | Worker khóa dòng inbox, cập nhật dữ liệu và ghi PROCESSED trong một commit. Chết giữa chừng thì cả hai rollback.
+18 | Khóa dòng, SKIP LOCKED | SELECT ... FOR UPDATE SKIP LOCKED để hai worker không lấy cùng một dòng.
+*18 | Version không giảm | Chỉ cập nhật khi version mới lớn hơn. Sự kiện cũ đến muộn không ghi đè bản mới.
+*19 | DELIVERED không phải PROCESSED | DELIVERED chỉ chứng minh receiver đã lưu inbox. Chưa chắc nghiệp vụ đã cập nhật.
+28 | Phạm vi bảo đảm | Áp dụng một lần chỉ đúng trong DB của receiver. Email, lời gọi LLM vẫn có thể lặp, cần idempotency key phía nhà cung cấp.
+25 | Kill process tại marker | Test phục hồi bằng cách giết process thật ở đúng điểm. Ném exception không giống vì catch và finally vẫn chạy.
+
+# b10 | Block 10. Micro frontend và deploy độc lập | w9/block-10-micro-frontends-interactive.html | Tuần 8 (thư mục w9)
+## Vì sao tách
+4 | Đơn vị deploy chung | Ba đội chung một bundle thì bản sửa của đội này phải chờ đội kia, và rollback kéo theo tất cả.
+*5 | Micro frontend | Chia giao diện thành các phần do nhiều đội build và deploy riêng, rồi ghép thành một trang.
+*5 | Shell, remote, manifest | Shell: khung chung, routing, đăng nhập. Remote: phần của một đội. Manifest: file JSON ghi version hiện hành của từng remote.
+*6 | Khi nào không cần tách, modular monolith | Một hai đội, phát hành cùng nhịp, ranh giới còn đổi: giữ một ứng dụng chia module, dùng feature flag.
+## Tích hợp và contract
+*7 | Năm phương pháp tích hợp | Route-based (mỗi trang một ứng dụng), build-time package, runtime composition, Web Component, iframe. Khác nhau ở thời điểm ghép và mức cô lập.
+8 | Runtime composition | Shell tải remote lúc chạy. Deploy riêng được, không tải lại trang. Đổi lại lỗi ghép chỉ lộ lúc chạy.
+9 | Iframe và Web Component | Iframe: cô lập mạnh, hợp mã bên thứ ba. Web Component: widget dùng ở nhiều framework, Shadow DOM giữ CSS.
+11 | Mount và unmount | Shell gắn remote vào một vùng và gỡ ra. Khi gỡ, remote phải dọn listener, timer và CSS đã tạo.
+*12 | Contract giữa shell và remote | Thỏa thuận về gắn gỡ, điều hướng, đăng nhập, version. Thêm thông tin tùy chọn: tăng minor. Đổi tên hoặc bỏ: tăng major.
+13 | Chỉ shell đổi URL | Remote nhờ shell chuyển trang. Hai router cùng đổi URL thì URL và nội dung lệch nhau.
+14 | Dữ liệu chung có một chủ | Giỏ hàng nằm ở Cart API. Thông báo chỉ nói "đã đổi", bên nghe tự hỏi lại API. Không dùng biến toàn cục.
+15 | Cô lập CSS | CSS của remote chỉ áp trong vùng của nó, bằng phạm vi [data-remote] hoặc Shadow DOM.
+## Lỗi và thư viện
+*18 | Ba quy tắc của loader | Chờ có giới hạn, lỗi dừng trong vùng của remote, bỏ kết quả về muộn.
+17 | Error boundary và fallback | Remote lỗi thì vùng của nó hiện thông báo và nút thử lại, header và phần khác vẫn dùng được.
+20 | Chia sẻ thư viện nào | Chỉ chia sẻ thư viện giữ trạng thái chung (runtime UI, design system). Thư viện khác để remote tự đóng gói.
+19 | Trùng custom element | Hai bản design system cùng đăng ký ds-button thì lần thứ hai phát sinh lỗi.
+## Deploy
+*21 | Cổng kiểm tra trước deploy | So contract major, version thư viện, sha256, route, phạm vi CSS trước khi ghi manifest.
+*22 | Deploy bằng manifest, artifact bất biến | Deploy và rollback chỉ là đổi một dòng manifest, không build lại shell. Tab đã mở giữ bản cũ tới khi tải lại.
+*23 | Expand rồi contract | Đổi không tương thích: shell hỗ trợ cả major cũ và mới, chuyển remote sang, rồi mới bỏ major cũ.
+24 | Thay đổi nào deploy riêng được | Sửa bên trong vùng của remote: được. Đổi contract, thêm route cấp cao nhất, nâng major design system: shell phải đi trước.
+
+# mcp | Agent gọi tool: MCP và WebMCP | w10/mcp-webmcp-interactive.html | Tuần 9 (thư mục w10)
+## Agent và tool
+3 | Thao tác giao diện và gọi tool | Agent bấm giao diện thì hỏng khi bố cục đổi. Tool công bố tên, tham số và ý nghĩa cho máy đọc, nhưng contract đổi thì vẫn lỗi.
+*4 | Luồng gọi tool | Model chỉ đề nghị lời gọi, ứng dụng AI (host) thực hiện, mã của tool quyết định kết quả.
+5 | Thành phần của tool | Tên, mô tả, schema đầu vào, annotation, mã thực thi, kết quả. Model không thấy mã thực thi.
+5 | Giới hạn của schema | Schema chỉ kiểm định dạng. Giờ còn trống hay đơn của ai thì mã của tool và máy chủ phải kiểm.
+## MCP
+*6 | MCP server | Chương trình công bố tool theo giao thức MCP. Tồn tại khi server đang chạy, không cần trang web nào mở.
+6 | Host, client, server | Host là ứng dụng AI. Mỗi client trong host nối với đúng một server.
+*9 | Transport stdio | Ứng dụng AI khởi động server như tiến trình con, trao đổi JSON-RPC qua stdin và stdout. Log phải ghi ra stderr.
+*9 | Transport Streamable HTTP | Server chạy độc lập tại một URL, nhiều client dùng chung, xác thực theo OAuth 2.1.
+10 | Cấu hình MCP server | stdio cần command, args, env. HTTP cần url và cách xác thực. Thêm server stdio là cho phép chạy chương trình trên máy với quyền của mình.
+11 | MCP Inspector | Gọi tool trực tiếp để kiểm thử, không cần LLM.
+## WebMCP và cách chọn
+*6 | WebMCP | Trang web đăng ký tool bằng JavaScript qua document.modelContext. Tool mất khi đóng tab, chạy trong phiên đăng nhập của người dùng.
+*17 | Chọn MCP server hay WebMCP | Hỏi ba điều: tool cần tồn tại khi nào (có cần trang mở không), quyền lấy từ đâu, dữ liệu nằm ở máy chủ hay ở trạng thái trang chưa lưu.
+7 | Không phân loại theo backend và frontend | MCP server có thể chạy trên máy người dùng; tool WebMCP vẫn gọi API máy chủ. Hai nơi công bố độc lập với nhau.
+## Ghi dữ liệu an toàn
+*14 | Ý định, quyền, dữ liệu hiện hành | Ba yếu tố có nguồn khác nhau, phải kiểm riêng. Tra lúc 10:02 có thể đã cũ lúc 10:04.
+13 | Bản nháp gắn mã đơn và phiên bản | Tool chỉ điền bản nháp, người dùng xác nhận. Lệnh ghi gửi mã đơn của bản nháp, không lấy đơn đang mở.
+*14 | Ghi có điều kiện | Máy chủ chỉ ghi khi phiên bản còn khớp và khung giờ còn trống, kiểm trong cùng thao tác ghi. Lệch thì 409.
+15 | Xác nhận trước khi ghi | Có thể xác nhận ở ứng dụng AI hoặc trên giao diện trang. Đây là lựa chọn thiết kế, máy chủ vẫn phải kiểm lại.
+*16 | Quy tắc đặt ở dịch vụ dùng chung | Giao diện, tool MCP và tool WebMCP cùng gọi một dịch vụ, nên quy tắc chỉ sửa một chỗ và không lối vào nào lách được.
+## Rủi ro bảo mật
+18 | Mô tả tool không khớp hành vi | Agent không kiểm chứng được trước khi gọi. Tách tool điền khỏi tool lưu, ghi rõ dữ liệu nào bị đổi.
+18 | Annotation chỉ là gợi ý | readOnlyHint và tương tự có thể khai sai. Máy chủ không dựa vào đó để cho phép ghi.
+*18 | Prompt injection gián tiếp | Dữ liệu tool trả về có thể chứa chỉ dẫn do người khác nhập, và model đọc nó như đầu vào.
+*18 | Token passthrough | Server nhận token không cấp cho mình rồi chuyển nguyên cho API sau. Đặc tả MCP cấm.
+</script>
+
+<script>
+"use strict";
+// Đề thi thử: concept nào cần cho câu nào (tên phải trùng với dữ liệu ở trên)
+const EXAM = [
+ ["Câu 1. Giữ tương thích với client cũ khi đổi định dạng dữ liệu", "Thêm đơn vị °C/°F cho nhiệt độ mà bảng hiển thị cũ vẫn đúng.",
+  ["b3/Thay đổi additive","b3/Wire-compatible và business-compatible","b3/Quy tắc thay đổi schema","b3/Field presence (optional)","b10/Expand rồi contract"]],
+ ["Câu 2. Xác thực các tác vụ tự động gửi báo cáo", "Ba job không có người dùng, mỗi job một thư mục, vô hiệu hóa riêng từng job và có hiệu lực ngay.",
+  ["b5/Client Credentials","b4/Chữ ký HMAC","b4/Chữ ký bằng cặp khóa","b4/Thu hồi JWT","b5/Opaque token và introspection","b6/Least privilege","b6/Dữ liệu client tự khai"]],
+ ["Câu 3. Sắp xếp thứ tự các bước cấp thẻ ra vào", "Hai hệ thống độc lập; bước khó hoàn tác để sau, có trạng thái trung gian và bước bù.",
+  ["b7/Saga","b7/Thứ tự bù","b7/Compensation không phải rollback","b7/State machine và guard","b7/Timeout không có nghĩa là thất bại","b7/Ranh giới của local ACID"]],
+ ["Câu 4. Gửi thông báo sự kiện đến nhiều bên nhận độc lập", "Một sự kiện, ba bên nhận, retry riêng từng bên và không tạo trùng bản ghi.",
+  ["b9/Transactional outbox","b9/Relay","b9/event_id và attempt_id","b9/Retry theo next_attempt_at","b9/Inbox","b9/PROCESSED cùng transaction với nghiệp vụ"]],
+ ["Câu 5. Nơi công bố tool tra cứu khoản chi thiếu chứng từ", "Agent độc lập, không mở trang web, dữ liệu nằm ở máy chủ.",
+  ["mcp/Chọn MCP server hay WebMCP","mcp/MCP server","mcp/WebMCP","mcp/Transport Streamable HTTP"]]
+];
+const KEY = "ontap-webadv-v1";
+let st = {done:{}, star:{}, skip:{}, mode:"core"};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done && s.star) st = {...st, ...s}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const $ = s => document.querySelector(s);
+const link = (href, text, c) => { const a = el("a", c, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; };
+const fold = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+
+const blocks = [], items = [], byId = {};
+let sec, ul, blk;
+for (const raw of $("#data").textContent.split("\n")) {
+  const line = raw.trim(); if (!line) continue;
+  if (line.startsWith("## ")) {
+    ul = el("ul"); const g = el("div", "group"); g.append(el("h3", "", line.slice(3)), ul); sec.append(g);
+  } else if (line.startsWith("# ")) {
+    const [id, title, file, when, hw] = line.slice(2).split("|").map(s => s.trim());
+    sec = el("section", "block"); sec.id = id;
+    const p = el("p", "src", when + ". "); p.append(link("slides/" + file, "Mở slide"));
+    if (hw) p.append(" · ", link("slides/" + hw, "Đề bài tập"));
+    sec.append(el("h2", "", title), p); $("#list").append(sec);
+    blk = {id, title, file, sec, items: []}; blocks.push(blk);
+  } else {
+    const core = line[0] === "*";
+    const [slide, name, exp] = line.replace("*", "").split("|").map(s => s.trim());
+    const id = blk.id + "/" + name, li = el("li"); li.id = id;
+    const cb = el("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", "Đã ôn: " + name);
+    const b = el("button", "name", name); b.setAttribute("aria-expanded", "false");
+    const s = el("button", "star", "☆"); s.setAttribute("aria-label", "Cần xem lại: " + name);
+    const k = el("button", "skip", "Bỏ qua"); k.setAttribute("aria-label", "Bỏ qua: " + name);
+    const acts = el("div", "acts"); acts.append(link(`slides/${blk.file}#${slide}`, "slide " + slide, "slide"), k, s);
+    li.append(cb, b, acts, el("p", "exp", exp));
+    ul.append(li);
+    const it = {id, core, li, cb, b, s, k, text: fold(name + " " + exp)};
+    cb.onchange = () => { if (cb.checked) { st.done[id] = 1; delete st.skip[id]; } else delete st.done[id]; save(); paint(); };
+    s.onclick = () => { if (st.star[id]) delete st.star[id]; else { st.star[id] = 1; delete st.skip[id]; } save(); paint(); };
+    k.onclick = () => { if (st.skip[id]) delete st.skip[id]; else { st.skip[id] = 1; delete st.done[id]; delete st.star[id]; } save(); paint(); };
+    b.onclick = () => open(it, !li.classList.contains("open"));
+    items.push(it); blk.items.push(it); byId[id] = it;
+  }
+}
+function open(it, on) { it.li.classList.toggle("open", on); it.b.setAttribute("aria-expanded", on); }
+
+// Đề thi thử
+const ex = el("section", "block"); ex.id = "exam";
+const exp = el("p", "src", "Thư mục w11, 60 phút, 5 câu mỗi câu 2 điểm. Concept nên ôn cho từng câu: ");
+exp.append(link("slides/w11/de-thi-thu-cuoi-ky.html", "Mở đề"));
+ex.append(el("h2", "", "Đề thi thử cuối kỳ"), exp);
+for (const [t, d, refs] of EXAM) {
+  const q = el("div", "q"), r = el("div", "refs");
+  for (const id of refs) {
+    const it = byId[id]; if (!it) { console.error("Thiếu concept", id); continue; }
+    const a = el("a", "", id.slice(id.indexOf("/") + 1)); a.href = "#" + encodeURI(id);
+    a.onclick = e => { e.preventDefault(); clear(); open(it, true); it.li.scrollIntoView({block: "center"}); it.li.classList.add("flash"); setTimeout(() => it.li.classList.remove("flash"), 1600); };
+    r.append(a);
+  }
+  q.append(el("b", "", t), el("p", "", d), r); ex.append(q);
+}
+$("#list").append(ex);
+
+// Mục lục
+for (const b of blocks) {
+  b.nav = el("a"); b.nav.href = "#" + b.id; b.cnt = el("span");
+  b.nav.append(el("span", "", b.title), b.cnt); $("#toc").append(b.nav);
+}
+const en = el("a"); en.href = "#exam"; en.append(el("span", "", "Đề thi thử cuối kỳ"), el("span", "", "5 câu")); $("#toc").append(en);
+
+let filter = "";
+function paint() {
+  const words = fold($("#q").value).split(/\s+/).filter(Boolean); let n = 0, all = 0, shown = 0;
+  for (const b of blocks) {
+    let d = 0, m = 0;
+    for (const it of b.items) {
+      const done = !!st.done[it.id], star = !!st.star[it.id], skip = !!st.skip[it.id], inMode = st.mode === "full" || it.core;
+      if (inMode && !skip) { m++; d += done; }
+      it.li.classList.toggle("starred", star); it.li.classList.toggle("skipped", skip); it.k.setAttribute("aria-pressed", skip);
+      it.cb.checked = done; it.li.classList.toggle("done", done);
+      it.s.textContent = star ? "★" : "☆"; it.s.setAttribute("aria-pressed", star);
+      const ok = inMode && words.every(w => it.text.includes(w)) && (filter !== "todo" || (!done && !skip)) && (filter !== "star" || star);
+      it.li.hidden = !ok; shown += ok;
+    }
+    n += d; all += m; b.cnt.textContent = d + "/" + m; b.nav.classList.toggle("full", d === m);
+    for (const g of b.sec.querySelectorAll(".group")) g.hidden = !g.querySelector("li:not([hidden])");
+    b.sec.hidden = !b.sec.querySelector("li:not([hidden])");
+  }
+  ex.hidden = !!(words.length || filter);
+  $("#empty").hidden = shown > 0;
+  $("#empty").textContent = "Không có concept nào khớp." + (st.mode === "core" ? " Thử chuyển sang mức Đầy đủ." : "");
+  for (const b of document.querySelectorAll("[data-m]")) b.setAttribute("aria-pressed", b.dataset.m === st.mode);
+  $("#tot").textContent = `${n}/${all} đã ôn`;
+  $("#totbar").style.width = (all ? 100 * n / all : 0) + "%";
+  for (const b of document.querySelectorAll("[data-f]")) b.setAttribute("aria-pressed", b.dataset.f === filter);
+}
+function clear() { $("#q").value = ""; filter = ""; paint(); }
+$("#q").oninput = paint;
+for (const b of document.querySelectorAll("[data-m]")) b.onclick = () => { st.mode = b.dataset.m; save(); paint(); };
+for (const b of document.querySelectorAll("[data-f]")) b.onclick = () => { filter = filter === b.dataset.f ? "" : b.dataset.f; paint(); };
+$("#toc").addEventListener("click", clear, true);
+$("#all").onclick = e => { const on = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", on); items.forEach(i => open(i, on)); };
+$("#reset").onclick = () => { if (confirm("Xóa toàn bộ dấu tích, dấu sao và mục bỏ qua?")) { st = {done:{}, star:{}, skip:{}, mode:st.mode}; save(); paint(); } };
+paint();
+</script>
+</body>
+</html>

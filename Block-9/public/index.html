@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VideoSum – Tóm tắt video thông minh</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e9f2;--pri:#5b4bff;--pri2:#7c6cff;--ok:#16a34a;--okbg:#dcfce7;--err:#dc2626;--warn:#b45309;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;gap:22px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri),#22d3ee);display:grid;place-items:center}
+.logo i:after{content:"";border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.links{display:flex;gap:4px}
+.links a{padding:7px 13px;border-radius:9px;color:var(--mut);font-weight:600;position:relative}
+.links a.on{background:#eef0ff;color:var(--pri)}
+.links a:hover{color:var(--ink)}
+.badge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--err);color:#fff;font-size:11px;text-align:center;font-weight:700}
+.sp{flex:1}
+.ops{font-size:12px;color:var(--mut);border-bottom:1px dashed var(--mut)}
+.user{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--mut)}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;display:grid;place-items:center;font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.4px}
+.sub{color:var(--mut);margin:0 0 20px}
+#banner{display:none;margin:0 0 16px;padding:10px 14px;border-radius:10px;background:#fef3c7;color:var(--warn);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1e1b4b,#5b4bff 55%,#22d3ee);display:grid;place-items:center}
+.thumb:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.25),transparent 45%)}
+.play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.play:after{content:"";border-left:16px solid var(--pri);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:2px 7px;border-radius:6px}
+.ver{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.9);color:var(--pri);font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.ttl{font-weight:700;font-size:15px;line-height:1.35}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.chip{padding:2px 9px;border-radius:99px;background:#f1f5f9;color:var(--mut);font-size:12px}
+.chip.DELIVERED{background:#ecfdf5;color:#047857}
+.chip.FAILED,.chip.DEAD{background:#fef2f2;color:var(--err)}
+.act{margin-top:auto}
+button.main{width:100%;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2));cursor:pointer;box-shadow:0 6px 16px rgba(91,75,255,.3);transition:transform .1s}
+button.main:hover{transform:translateY(-1px)}
+button.main:disabled{opacity:.6;cursor:wait}
+.pbar{height:12px;background:#e8eaf8;border-radius:99px;overflow:hidden}
+.pbar>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--pri),#22d3ee,var(--pri));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.plabel{display:flex;justify-content:space-between;font-weight:600;margin-bottom:7px;font-size:14px}
+.cap{color:var(--mut);font-size:12px;margin-top:6px}
+.sending{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--pri)}
+.spin{width:16px;height:16px;border:2px solid #d9dbff;border-top-color:var(--pri);border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.done{display:inline-flex;align-items:center;gap:7px;background:var(--okbg);color:var(--ok);font-weight:700;padding:9px 14px;border-radius:11px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+.tools button{font:inherit;font-weight:600;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line,#dfe3ee);background:#fff;color:var(--txt,#1b1f3a)}
+.tools button.add{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:0;box-shadow:0 6px 16px rgba(91,75,255,.3)}
+.tools button:disabled{opacity:.6;cursor:wait}
+.tools .rs{margin-left:auto;color:var(--mut);font-weight:500;border-style:dashed}
+.sec{margin-top:30px}
+.sec h2{font-size:17px;margin:0 0 12px}
+.sum{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:20px 22px}
+.sum .t{white-space:pre-wrap;font-size:15px;line-height:1.65}
+.sum .m{margin-top:12px;font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:var(--mut);text-align:center;padding:14px}
+#toast{position:fixed;right:20px;bottom:20px;display:none;align-items:center;gap:14px;background:#0f172a;color:#fff;padding:14px 16px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.3);max-width:calc(100vw - 40px);z-index:20;animation:up .3s ease}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+#toast button{border:0;border-radius:9px;padding:7px 12px;font:inherit;font-weight:700;background:var(--pri2);color:#fff;cursor:pointer;white-space:nowrap}
+#toast .x{background:transparent;color:#94a3b8;padding:4px 6px}
+@media(max-width:640px){.user span{display:none}.ops{display:none}.nav{gap:10px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="nav">
+  <a class="logo" href="/"><i></i>VideoSum</a>
+  <div class="links"><a class="on" href="/">Thư viện</a><a href="/mail">Hộp thư<span class="badge" id="badge" style="display:none">0</span></a></div>
+  <div class="sp"></div>
+  <a class="ops" href="/ops">Bảng điều khiển vận hành</a>
+  <div class="user"><div class="av">K</div><span>khachhang@videosum.local</span></div>
+</div></nav>
+<main>
+  <h1>Thư viện video</h1>
+  <p class="sub">Yêu cầu tóm tắt của bạn. Kết quả sẽ được gửi về hộp thư khi hoàn tất.</p>
+  <div class="tools"><button class="add" id="btnAdd">＋ Thêm video</button><button class="rs" id="btnReset">Đặt lại dữ liệu demo</button></div>
+  <div id="banner"></div>
+  <div class="grid" id="grid"></div>
+  <div class="sec"><h2>Bản tóm tắt mới nhất của các video</h2><div id="sumBox"></div></div>
+</main>
+<div id="toast"><div id="toastTxt"></div><button id="toastBtn">Mở hộp thư</button><button class="x" id="toastX" aria-label="Đóng">✕</button></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function api(m,u){return fetch(u,{method:m}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,json:j}})})}
+var errs={};
+function banner(k,msg){if(msg)errs[k]=msg;else delete errs[k];var m=Object.keys(errs).map(function(x){return errs[x]})[0];var b=$('banner');b.style.display=m?'block':'none';b.textContent=m||''}
+
+var jobs=[],cards={},seen=null;
+var STEPS=[[0,'Trích xuất âm thanh'],[25,'Nhận dạng giọng nói'],[55,'Phân tích nội dung'],[80,'Tạo bản tóm tắt']];
+function stepOf(p){var s=STEPS[0][1];STEPS.forEach(function(x){if(p>=x[0])s=x[1]});return s}
+
+function makeCard(j){
+  var c={};
+  c.root=el('div','card');
+  var th=el('div','thumb');th.appendChild(el('div','play'));th.appendChild(el('span','dur','12:34'));th.appendChild(el('span','ver','Phiên bản '+j.version));
+  var b=el('div','body');
+  b.appendChild(el('div','ttl',j.title&&j.title.indexOf('Video ')!==0?'Video '+j.video_id+' – '+j.title:'Video '+j.video_id));
+  var meta=el('div','meta');meta.appendChild(el('span',null,'Yêu cầu tóm tắt '+j.job_id));c.chip=el('span','chip');meta.appendChild(c.chip);b.appendChild(meta);
+  c.act=el('div','act');b.appendChild(c.act);
+  c.root.appendChild(th);c.root.appendChild(b);c.mode='';
+  return c;
+}
+function setMode(c,j,mode){
+  if(c.mode===mode)return;c.mode=mode;
+  while(c.act.firstChild)c.act.removeChild(c.act.firstChild);
+  if(mode==='idle'){
+    var bt=el('button','main','Tóm tắt video');
+    bt.onclick=function(){bt.disabled=true;bt.textContent='Đang gửi yêu cầu…';
+      api('POST','/api/customer/jobs/'+encodeURIComponent(j.job_id)+'/summarize').then(function(r){
+        if(!r.ok&&r.status!==409)banner('act','Không thể gửi yêu cầu tóm tắt ('+r.status+'). Vui lòng thử lại.');else banner('act',null);
+        pollJobs();
+      }).catch(function(){banner('act','Mất kết nối tới máy chủ.');bt.disabled=false;bt.textContent='Tóm tắt video'});};
+    c.act.appendChild(bt);
+  }else if(mode==='run'){
+    var lab=el('div','plabel');c.lt=el('span');c.lp=el('span');lab.appendChild(c.lt);lab.appendChild(c.lp);
+    var pb=el('div','pbar');c.fill=el('div');pb.appendChild(c.fill);
+    c.cap=el('div','cap');
+    c.act.appendChild(lab);c.act.appendChild(pb);c.act.appendChild(c.cap);
+  }else if(mode==='send'){
+    var s=el('div','sending');s.appendChild(el('span','spin'));s.appendChild(el('span',null,'Đang gửi kết quả…'));c.act.appendChild(s);
+  }else if(mode==='done'){
+    c.act.appendChild(el('span','done','✓ Hoàn tất'));
+    c.act.appendChild(el('div','cap','Kết quả đã được gửi tới hộp thư của bạn.'));
+  }
+}
+function renderJobs(){
+  var g=$('grid');
+  Object.keys(cards).forEach(function(k){if(!jobs.some(function(j){return j.job_id===k})){g.removeChild(cards[k].root);delete cards[k]}});
+  jobs.forEach(function(j){
+    var c=cards[j.job_id];if(!c){c=cards[j.job_id]=makeCard(j);g.appendChild(c.root)}
+    c.j=j;
+    var mode=j.status==='DONE'?'done':j.phase==='sending'?'send':j.phase==='summarizing'?'run':'idle';
+    if(mode==='idle'&&c.mode==='idle'){}
+    setMode(c,j,mode);
+    c.chip.textContent=j.event?('Sự kiện '+j.event.event_id+': '+j.event.status):'Chưa có sự kiện';
+    c.chip.className='chip'+(j.event?' '+j.event.status:'');
+  });
+}
+function frame(){
+  var now=Date.now();
+  Object.keys(cards).forEach(function(k){
+    var c=cards[k];if(c.mode!=='run'||!c.j)return;
+    var p=c.j.startedAt?Math.min(100,Math.max(0,(now-c.j.startedAt)/5000*100)):c.j.progress||0;
+    var n=Math.floor(p);
+    c.fill.style.width=p+'%';c.lt.textContent='Đang tóm tắt video…';c.lp.textContent=n+'%';c.cap.textContent=stepOf(p)+'…';
+  });
+  requestAnimationFrame(frame);
+}
+var jb=false;
+function pollJobs(){
+  if(jb)return;jb=true;
+  api('GET','/api/customer/jobs').then(function(r){
+    if(!r.ok||!Array.isArray(r.json))throw r.status;
+    jobs=r.json;banner('jobs',null);renderJobs();
+  }).catch(function(e){banner('jobs',e===503?'Dịch vụ tạm thời không khả dụng, đang thử lại…':'Mất kết nối tới máy chủ, đang thử lại…')}).then(function(){jb=false});
+}
+function pollSum(){
+  var vids=[];jobs.forEach(function(j){if(vids.indexOf(j.video_id)<0)vids.push(j.video_id)});
+  if(!vids.length)vids=['V7'];
+  Promise.all(vids.map(function(v){return api('GET','/api/customer/videos/'+encodeURIComponent(v)).then(function(r){if(!r.ok||!r.json)throw r.status;return{v:v,d:r.json}})})).then(function(list){
+    banner('sum',null);
+    var b=$('sumBox');while(b.firstChild)b.removeChild(b.firstChild);
+    list.forEach(function(x){
+      var d=x.d,s=el('div','sum');
+      s.appendChild(el('div','t','Video '+x.v));
+      if(!d.found){s.appendChild(el('div','m','Chưa có bản tóm tắt. Bấm “Tóm tắt video” để bắt đầu.'));b.appendChild(s);return}
+      s.appendChild(el('div','t',d.summary));
+      var m=el('div','m');m.appendChild(el('span','chip','Phiên bản '+d.version));m.appendChild(el('span','chip','Đã áp dụng '+d.applied_count+' lần'));
+      s.appendChild(m);b.appendChild(s);
+    });
+  }).catch(function(e){banner('sum',e===503?'Dịch vụ tóm tắt tạm thời không khả dụng.':'Mất kết nối tới máy chủ.')});
+}
+var lastSubj='';
+function pollMail(){
+  api('GET','/api/mailbox').then(function(r){
+    if(!r.ok||!Array.isArray(r.json))throw 0;
+    var n=r.json.length,ls=parseInt(lsGet('vs_lastSeen')||'0',10)||0;
+    var un=Math.max(0,n-ls),bd=$('badge');bd.textContent=un;bd.style.display=un?'inline-block':'none';
+    if(seen===null)seen=n;
+    else if(n>seen){seen=n;lastSubj=r.json[0].subject;$('toastTxt').textContent='Bạn có thư mới: '+lastSubj;$('toast').style.display='flex'}
+  }).catch(function(){});
+}
+$('btnAdd').onclick=function(){
+  var b=$('btnAdd');b.disabled=true;
+  fetch('/api/customer/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).then(function(j){
+    banner('add',null);pollJobs();
+    setTimeout(function(){var c=cards[j.job_id];if(c&&c.root.scrollIntoView)c.root.scrollIntoView({behavior:'smooth',block:'center'})},400);
+  }).catch(function(){banner('add','Không thể thêm video, vui lòng thử lại.')}).then(function(){b.disabled=false});
+};
+$('btnReset').onclick=function(){
+  if(!confirm('Đặt lại toàn bộ dữ liệu demo (job, sự kiện, thư, bản tóm tắt)?'))return;
+  fetch('/api/reset',{method:'POST'}).then(function(){seen=null;lsSet('vs_lastSeen','0');lsSet('vs_readIds','[]');$('toast').style.display='none';pollJobs();pollSum();pollMail()}).catch(function(){banner('add','Không thể đặt lại dữ liệu.')});
+};
+$('toastBtn').onclick=function(){location.href='/mail'};
+$('toastX').onclick=function(){$('toast').style.display='none'};
+pollJobs();pollSum();pollMail();
+setInterval(pollJobs,700);setInterval(pollSum,1500);setInterval(pollMail,1500);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "inbox": [
+    {
+      "source": "sender-1",
+      "event_id": "E42",
+      "payload_hash": "a4f3b1e2549119ca0a90ff98d223f89c824e71877fdb2597bf9c97bfff9c0b7d",
+      "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "RECEIVED",
+      "received_at": 1795060577680,
+      "processed_at": null
+    }
+  ],
+  "video_summaries": [],
+  "mailbox": []
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề thi thử cuối kỳ: Phát triển ứng dụng Web nâng cao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf6f0;
+    --card: #fffdf9;
+    --ink: #2a1f1a;
+    --ink-2: #5c4a40;
+    --coffee: #644a40;
+    --coffee-dark: #3f2c24;
+    --cream: #ffdfb5;
+    --rule: #dccfbe;
+    --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-head: 'Lora', Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 30px; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.6rem;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.6rem 1rem 2.4rem; }
+  header { text-align: center; padding-bottom: 0.8rem; border-bottom: 0.1rem solid var(--cream); }
+  h1, h2, h3 { font-family: var(--font-head); line-height: 1.3; color: var(--coffee-dark); }
+  h1 { margin: 0 0 0.3rem; font-size: 1.3rem; }
+  .meta { margin: 0; color: var(--ink-2); }
+  h2 { margin: 1.4rem 0 0.6rem; font-size: 0.95rem; }
+  article {
+    margin: 0 0 0.8rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 0.15rem solid var(--coffee);
+    border-radius: 0.2rem;
+  }
+  h3 { margin: 0 0 0.4rem; font-size: 0.75rem; }
+  p { margin: 0 0 0.5rem; }
+  ul, ol { margin: 0 0 0.5rem; padding-left: 1.4em; }
+  li { margin-bottom: 0.2rem; }
+  ol.req { list-style: lower-alpha; }
+  ol.req li::marker { font-weight: 600; }
+  code { font-size: 0.92em; padding: 0.05em 0.3em; background: #f3ece1; border-radius: 0.15rem; }
+  .end { text-align: center; font-weight: 600; margin-top: 1.4rem; }
+  @media (max-width: 720px) { html { font-size: 22px; } }
+  @media print {
+    html { font-size: 20px; }
+    body { background: #fff; }
+    article { break-inside: avoid; background: #fff; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Đề thi thử cuối kỳ</h1>
+    <p class="meta">Phát triển ứng dụng Web nâng cao (CSC13114). Thời gian làm bài: 60 phút.</p>
+  </header>
+
+  <h2>Phần I (6 điểm)</h2>
+
+  <article>
+    <h3>Câu 1 (2 điểm). Giữ tương thích với client cũ khi đổi định dạng dữ liệu</h3>
+    <p>API theo dõi chất lượng không khí hiện trả về trường <code>temperature</code> là một số theo đơn vị độ C (ví dụ <code>28.5</code>). Các client mới cần nhận giá trị nhiệt độ kèm theo đơn vị đo (có thể là độ C hoặc độ F). Trong khi đó, các bảng hiển thị công cộng chưa thể cập nhật phần mềm trong học kỳ này: chúng đọc trực tiếp trường <code>temperature</code>, tự gắn nhãn <code>°C</code> khi hiển thị và bỏ qua các trường lạ không dùng đến.</p>
+    <p><strong>Yêu cầu:</strong></p>
+    <ol class="req">
+      <li>Đề xuất thiết kế API đáp ứng yêu cầu tương thích trên và giải thích lý do.</li>
+      <li>Minh họa ví dụ response mà bảng hiển thị cũ và client mới nhận được cho cùng một kết quả đo nhiệt độ (hai loại client có thể nhận chung một response hoặc hai response khác nhau tùy thiết kế).</li>
+      <li>Giải thích vì sao bảng hiển thị cũ vẫn hiển thị đúng cả giá trị nhiệt độ lẫn đơn vị <code>°C</code>.</li>
+    </ol>
+  </article>
+
+  <article>
+    <h3>Câu 2 (2 điểm). Xác thực các tác vụ tự động gửi báo cáo</h3>
+    <p>Ba đơn vị trong trường đều có một tác vụ chạy định kỳ ở phía server để gửi báo cáo vào kho lưu trữ chung (không có người dùng thao tác hay đăng nhập). Hệ thống cần đáp ứng ba ràng buộc:</p>
+    <ul>
+      <li>Mỗi tác vụ chỉ được ghi tệp vào thư mục của đơn vị mình.</li>
+      <li>Khi quản trị viên vô hiệu hóa một tác vụ, kho lưu trữ phải từ chối các request tiếp theo của tác vụ đó, kể cả khi thông tin xác thực (credential) đã cấp vẫn chưa hết hạn.</li>
+      <li>Hai tác vụ còn lại tiếp tục chạy bình thường mà không cần đổi credential.</li>
+    </ul>
+    <p><strong>Yêu cầu:</strong></p>
+    <ol class="req">
+      <li>Đề xuất phương án xác thực và phân quyền cho ba tác vụ tự động, kèm giải thích.</li>
+      <li>Nêu cách kho lưu trữ nhận diện danh tính của tác vụ gửi request và kiểm tra quyền ghi vào thư mục đích.</li>
+      <li>Nêu cơ chế chặn riêng tác vụ đã bị vô hiệu hóa mà không ảnh hưởng đến hai tác vụ còn lại.</li>
+    </ol>
+  </article>
+
+  <article>
+    <h3>Câu 3 (2 điểm). Sắp xếp thứ tự các bước cấp thẻ ra vào</h3>
+    <p>Quy trình cấp thẻ ra vào cho nhân viên đi qua hai hệ thống độc lập: hệ thống nhân sự (lưu số thẻ vào hồ sơ nhân viên) và hệ thống kiểm soát cửa (kích hoạt thẻ để mở cửa). Quy trình phải đáp ứng các điều kiện sau:</p>
+    <ul>
+      <li>Số thẻ phải được lưu trong hồ sơ nhân sự trước khi thẻ có thể mở cửa.</li>
+      <li>Nếu thẻ đã kích hoạt mà cần thu hồi, việc vô hiệu hóa có thể bị trễ do một số cửa nhận danh sách cập nhật theo đợt.</li>
+      <li>Nếu hệ thống kiểm soát cửa xác nhận kích hoạt thất bại, thẻ chưa được kích hoạt ở cửa nào.</li>
+    </ul>
+    <p><strong>Yêu cầu:</strong></p>
+    <ol class="req">
+      <li>Đề xuất thứ tự thực hiện các bước cấp thẻ cùng trạng thái trung gian cần thiết (nếu có) và giải thích lý do.</li>
+      <li>Nêu rõ thời điểm hệ thống được phép xác nhận cấp thẻ thành công.</li>
+      <li>Mô tả bước bù trừ (compensation) cần thực hiện nếu hệ thống kiểm soát cửa xác nhận việc kích hoạt thất bại.</li>
+    </ol>
+  </article>
+
+  <h2>Phần II (4 điểm)</h2>
+
+  <article>
+    <h3>Câu 4 (2 điểm). Gửi thông báo sự kiện đến nhiều bên nhận độc lập</h3>
+    <p>Khi thư viện công bố giờ mở cửa mới, hệ thống trung tâm gửi cùng một sự kiện đến ba service nhận: service bảng điện tử, service ứng dụng di động và service cổng thông tin. Giả sử service cổng thông tin có thể ngừng nhận request trong một giờ. Hệ thống cần bảo đảm ba yêu cầu:</p>
+    <ul>
+      <li>Service bảng điện tử và service ứng dụng di động phải cập nhật mà không cần chờ service cổng thông tin hoạt động trở lại.</li>
+      <li>Mỗi service nhận chỉ trả phản hồi xác nhận sau khi đã lưu giờ mở cửa mới vào cơ sở dữ liệu của mình.</li>
+      <li>Việc gửi lại (retry) cho service cổng thông tin không được kéo theo gửi lại cho hai service đã xác nhận trước đó.</li>
+    </ul>
+    <p><strong>Yêu cầu:</strong></p>
+    <ol class="req">
+      <li>Đề xuất cách tổ chức dữ liệu và trạng thái gửi sự kiện đến ba service nhận, kèm giải thích.</li>
+      <li>Mô tả cách hệ thống trung tâm tiếp tục retry cho service cổng thông tin sau khi hai service kia đã xác nhận mà không gửi lại cho họ.</li>
+      <li>Giả sử service cổng thông tin đã lưu giờ mở cửa mới vào cơ sở dữ liệu nhưng hệ thống trung tâm không nhận được phản hồi xác nhận do lỗi đường truyền (nên tiếp tục gửi lại cùng sự kiện đó): nêu cơ chế ở phía service cổng thông tin để tránh tạo trùng bản ghi lịch sử.</li>
+    </ol>
+  </article>
+
+  <article>
+    <h3>Câu 5 (2 điểm). Nơi công bố tool tra cứu khoản chi thiếu chứng từ</h3>
+    <p>Nhân viên tài chính dùng một ứng dụng AI agent độc lập để tìm các khoản chi chưa gắn chứng từ trong một kỳ báo cáo. Nhân viên cần tra cứu được ngay cả khi không mở trang cổng tài chính trên trình duyệt. Dữ liệu về khoản chi và chứng từ đã có sẵn trên hệ thống tài chính phía server và không phụ thuộc vào trạng thái của một trang web đang mở.</p>
+    <p><strong>Yêu cầu:</strong></p>
+    <ol class="req">
+      <li>Xác định nên công bố tool ở MCP server hay qua WebMCP trên trang web.</li>
+      <li>Giải thích lựa chọn dựa trên ngữ cảnh và dữ liệu cần có cho thao tác tra cứu trong đề bài.</li>
+      <li>So sánh với lựa chọn còn lại và nêu vì sao lựa chọn đó không phù hợp với thiết kế đã cho.</li>
+    </ol>
+  </article>
+
+  <p class="end">- HẾT -</p>
+</main>
+</body>
+</html>

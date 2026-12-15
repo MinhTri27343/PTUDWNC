@@ -1,0 +1,56 @@
+{
+  "jobs": [
+    {
+      "job_id": "J42",
+      "video_id": "V7",
+      "version": 1,
+      "summary": "Bản tóm tắt video V7 (phiên bản 1): giới thiệu tổng quan về hệ thống giao sự kiện tin cậy.",
+      "status": "DONE",
+      "completed_at": 1795060559368
+    },
+    {
+      "job_id": "J43",
+      "video_id": "V7",
+      "version": 2,
+      "summary": "Bản tóm tắt video V7 (phiên bản 2): bổ sung outbox, inbox và chữ ký webhook.",
+      "status": "READY",
+      "completed_at": null
+    }
+  ],
+  "outbox": [
+    {
+      "event_id": "E42",
+      "job_id": "J42",
+      "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2…",
+      "status": "DELIVERED",
+      "next_attempt_at": 1795060560869,
+      "attempts_in_round": 2,
+      "replay_round": 0,
+      "created_at": 1795060559369
+    }
+  ],
+  "delivery_attempts": [
+    {
+      "attempt_id": 6,
+      "event_id": "E42",
+      "round": 0,
+      "attempt_no": 1,
+      "outcome": "UNKNOWN",
+      "http_status": null,
+      "error": "relay restart: kết quả không xác định",
+      "started_at": 1795060559458,
+      "finished_at": 1795060559869
+    },
+    {
+      "attempt_id": 7,
+      "event_id": "E42",
+      "round": 0,
+      "attempt_no": 2,
+      "outcome": "ACKNOWLEDGED",
+      "http_status": 202,
+      "error": null,
+      "started_at": 1795060561124,
+      "finished_at": 1795060561185
+    }
+  ]
+}

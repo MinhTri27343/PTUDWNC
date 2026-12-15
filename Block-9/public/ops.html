@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng điều khiển vận hành</title>
+<style>
+:root{--bg:#ffffff;--ink:#0f172a;--mut:#334155;--line:#94a3b8;--soft:#f1f5f9;--blue:#1d4ed8;--green:#15803d;--red:#b91c1c;--amb:#b45309;--pur:#6d28d9;--gut:112px}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
+a{color:var(--blue);font-weight:600}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:15px}
+button,select,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:8px;padding:8px 14px}
+button{cursor:pointer;font-weight:600}
+button:hover:not(:disabled){border-color:var(--blue);background:#eff6ff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:hover:not(:disabled){background:#1e40af}
+button.ok{background:#15803d;border-color:#15803d;color:#fff}
+button.ok:hover:not(:disabled){background:#166534}
+button.dng{border-color:var(--red);color:var(--red);background:#fff}
+button.dng:hover:not(:disabled){background:#fee2e2}
+button.big{padding:12px 20px;font-size:17px}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 24px;border-bottom:3px solid var(--ink);background:#fff}
+.top h1{font-size:26px;margin:0;flex:1;min-width:300px}
+.top .lk{font-size:17px}
+#conn{font-size:15px;font-weight:600}
+main{padding:18px 24px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+main>*{min-width:0}
+.cols>*{min-width:0}
+h2.sec{font-size:22px;margin:0 0 8px}
+.svcs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.svc{border:3px solid #2563eb;background:#eff6ff;border-radius:14px;padding:14px 16px}
+.svc.down{border-color:var(--red);background:#fef2f2}
+.svc.paused{border-color:#d97706;background:#fffbeb}
+.svc .nm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.svc .nm b{font-size:22px}
+.badge{display:inline-block;padding:3px 14px;border-radius:99px;font-weight:800;font-size:18px;color:#fff}
+.badge.up{background:#15803d}.badge.dn{background:#b91c1c}
+.svc .role{font-size:16px;margin:6px 0 4px;color:var(--ink)}
+.svc .meta{font-size:15px;color:var(--mut);min-height:24px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;margin-left:4px}
+.chip.armed{background:#fde68a;color:#451a03;border:1px solid #b45309}
+.chip.paused{background:#fbbf24;color:#451a03;border:1px solid #92400e}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.diagram{position:sticky;top:8px}
+.note{font-size:15px;color:var(--mut)}
+.cap{font-size:17px;margin:0 0 10px}
+.dbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dbar label{font-size:16px;font-weight:600;display:flex;gap:6px;align-items:center}
+.dbar input[type=checkbox],.opt input{width:20px;height:20px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin-top:10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:34px;height:0;border-top:3px solid}
+.lg.d{border-top-style:dashed}
+.lgk{display:inline-block;padding:0 7px;border-radius:6px;font-weight:700;font-size:14px;color:#fff;background:#b91c1c}
+/* sequence */
+#seq{height:calc(100vh - 250px);min-height:460px;max-height:900px;overflow-y:auto;border:2px solid var(--ink);border-radius:10px;background:#fff;position:relative}
+.shead{position:sticky;top:0;z-index:6;background:#fff;display:flex;border-bottom:3px solid var(--ink);padding:8px 0}
+.shead .g{width:var(--gut);flex:none}
+.hb{flex:1;position:relative;height:128px}
+.hb>div.grp{position:absolute;top:0;bottom:0;margin:0;padding:0;border:3px dashed #94a3b8;border-radius:16px;background:#f8fafc;text-align:left;font-weight:800;font-size:15px}
+.hb>div.grp.g1{border-color:#2563eb;background:#f5f9ff;color:#1e3a8a}
+.hb>div.grp.g2{border-color:#0f766e;background:#f3fbf9;color:#134e4a}
+.hb>div.grp span{position:absolute;top:5px;left:14px}
+.hb>div.bx{position:absolute;top:40px;margin:0;box-sizing:border-box;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.hb>div{margin:0 3px;border:3px solid;border-radius:10px;padding:6px 3px;text-align:center;font-weight:800;font-size:15px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.hb .cl{background:#f1f5f9;border-color:#475569;color:#0f172a}
+.hb .sv{background:#dbeafe;border-color:#2563eb;color:#1e3a8a}
+.hb .sv.dn{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+.hb .db{background:#ede9fe;border-color:#7c3aed;color:#4c1d95;border-radius:50% / 14px;border-top-width:5px}
+.hb .st{display:block;font-size:14px;margin-top:2px}
+.hb .st i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#15803d;margin-right:4px;vertical-align:-1px}
+.hb .dn .st i{background:#b91c1c}
+#seqBody{position:relative;min-height:200px}
+.lifelines{position:absolute;top:0;bottom:0;left:var(--gut);right:0;pointer-events:none;z-index:0}
+.lifelines i{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed #94a3b8}
+.lifelines i.dn{border-left:3px dashed #dc2626;opacity:.8}
+.srow{position:relative;z-index:1;display:flex;border-bottom:1px solid #e2e8f0}
+.srow .gt{width:var(--gut);flex:none;padding:6px 8px;font-size:14px;line-height:1.25;color:var(--mut);background:#fff;border-right:2px solid #cbd5e1;z-index:2}
+.srow .gt b{color:var(--ink);font-size:15px}
+.srow .lanes{flex:1;display:grid;grid-template-columns:repeat(14,1fr);align-items:center;padding:8px 0;min-height:58px}
+.srow.k-kill{background:rgba(220,38,38,.13)}
+.srow.new .pill,.srow.new .self{animation:nw 1.6s ease-out}
+@keyframes nw{0%{box-shadow:0 0 0 5px #facc15;background:#fef9c3}100%{box-shadow:0 0 0 0 transparent}}
+.ar{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pill{width:max-content;max-width:240px;background:#fff;border:2px solid currentColor;border-radius:10px;padding:2px 9px;font-size:14px;line-height:1.3;text-align:center;margin-bottom:6px;color:inherit}
+.pill span.t{color:var(--ink)}
+.ar .ln{align-self:stretch;position:relative;height:0;border-top:3px solid currentColor}
+.ar.d .ln{border-top-style:dashed}
+.ar.r .ln::after{content:"";position:absolute;right:-2px;top:-9px;border-left:14px solid currentColor;border-top:7.5px solid transparent;border-bottom:7.5px solid transparent}
+.ar.l .ln::after{content:"";position:absolute;left:-2px;top:-9px;border-right:14px solid currentColor;border-top:7.5px solid transparent;border-bottom:7.5px solid transparent}
+.c-req{color:#1d4ed8}.c-res{color:#15803d}.c-err{color:#b91c1c}.c-db{color:#6d28d9}.c-oth{color:#334155}
+.dbg{display:inline-block;width:12px;height:15px;border:2px solid #6d28d9;border-radius:50% / 25%;margin-right:5px;vertical-align:-3px;background:#ede9fe}
+.self{position:relative;z-index:2;display:flex;justify-content:center;min-width:0}
+.sbox{width:max-content;max-width:190px;border:3px solid;border-radius:14px;padding:4px 10px;font-size:14px;font-weight:600;line-height:1.3;text-align:center}
+.sbox.note{background:#e2e8f0;border-color:#475569;color:#0f172a}
+.sbox.pause{background:#fef3c7;border-color:#d97706;color:#451a03}
+.sbox.kill{background:#b91c1c;border-color:#7f1d1d;color:#fff;font-weight:800}
+.sbox.start{background:#dcfce7;border-color:#15803d;color:#052e16}
+.sbox.err{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+.sbox.db{background:#ede9fe;border-color:#6d28d9;color:#2e1065}
+.sbox.req,.sbox.res{background:#dbeafe;border-color:#1d4ed8;color:#172554}
+.sep{position:relative;z-index:2;flex:1;text-align:center;margin:10px 0;display:flex;align-items:center}
+.sep:before,.sep:after{content:"";flex:1;border-top:3px solid #0f172a;margin:0 10px}
+.sep span{font-weight:800;font-size:16px;background:#fff;padding:0 6px}
+.srow.sepr{background:#fff;border-bottom:none}
+.srow.sepr .gt{border-right:none}
+/* panel */
+.pn{display:grid;gap:14px}
+.sect{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.sect h3{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:center}
+.sect h3 .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-size:17px;flex:none}
+.sect p{margin:4px 0;font-size:16px}
+.see{background:#ecfdf5;border-left:5px solid #15803d;padding:6px 10px;margin:8px 0;font-size:16px;border-radius:0 8px 8px 0}
+.see b{color:#14532d}
+.fb{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:16px;font-weight:600;display:none;word-break:break-word}
+.fb.ok{display:block;background:#dcfce7;color:#14532d;border:2px solid #15803d}
+.fb.er{display:block;background:#fee2e2;color:#7f1d1d;border:2px solid #b91c1c}
+.banner{border-color:#d97706;background:#fffbeb}
+.bi{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:2px solid #d97706;border-radius:10px;padding:6px 12px;margin:6px 0;font-size:16px}
+.bi button{padding:4px 14px}
+.none{font-size:16px;color:var(--mut)}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.rc{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700;font-size:17px;background:#fff}
+.rc input{width:20px;height:20px;flex:none}
+.rc.sel{border-color:var(--blue);background:#dbeafe}
+.mk{display:grid;gap:8px;margin:8px 0}
+.mk .rc{font-weight:600;font-size:16px;align-items:flex-start}
+.mk .rc code{display:block;margin-top:2px;font-size:14px}
+.step{font-weight:800;font-size:17px;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.chips button{padding:6px 14px;border-radius:99px;background:#f1f5f9}
+.opt{display:flex;gap:8px;align-items:center;font-size:16px;margin:8px 0}
+.prog{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.prog li{padding:8px 12px;border-radius:8px;border:2px solid #cbd5e1;background:#f8fafc;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prog li.done{border-color:#15803d;background:#dcfce7;color:#14532d;font-weight:700}
+.prog li.act{border-color:#d97706;background:#fffbeb;font-weight:700}
+.prog li.bad{border-color:#b91c1c;background:#fee2e2}
+.fp{border:2px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin:8px 0}
+.fp b{font-size:17px}
+.fp .d{font-size:15px;color:var(--mut);margin:2px 0 6px}
+.ij{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0}
+.ij .ex{font-size:15px}
+.ij .tx{font-size:15px;line-height:1.3}
+.http{display:inline-block;min-width:54px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:800;font-size:15px;border:2px solid #475569;background:#f1f5f9}
+.http.good{background:#dcfce7;border-color:#15803d;color:#14532d}
+.http.bad{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+/* db */
+details.dbd{border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+details.dbd>summary{font-size:22px;font-weight:800;cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:10px}
+.two>*{min-width:0}
+.tbl{overflow-x:auto}
+.two h3{margin:6px 0;font-size:20px;color:var(--pur)}
+.two h4{margin:12px 0 4px;font-size:17px}
+.tbl{overflow:auto;max-height:280px;border:2px solid #cbd5e1;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-family:Consolas,ui-monospace,monospace}
+th,td{padding:5px 8px;text-align:left;border-bottom:1px solid #cbd5e1;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+th{background:#e2e8f0;position:sticky;top:0;font-weight:800}
+td.emp{text-align:center;font-family:inherit;color:var(--mut)}
+td.fl{animation:fl 1.6s ease-out}
+@keyframes fl{0%{background:#fde047}100%{background:transparent}}
+.bd{padding:1px 9px;border-radius:99px;font-size:13px;font-weight:800;border:1px solid rgba(0,0,0,.35)}
+.bd.PENDING,.bd.READY{background:#fcd34d;color:#451a03}
+.bd.DELIVERED,.bd.ACKNOWLEDGED,.bd.PROCESSED,.bd.DONE{background:#86efac;color:#052e16}
+.bd.DEAD,.bd.REJECTED{background:#fca5a5;color:#450a0a}
+.bd.RETRYABLE,.bd.UNKNOWN{background:#fdba74;color:#431407}
+.bd.STARTED,.bd.RECEIVED{background:#93c5fd;color:#172554}
+/* cases */
+.case{border:2px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.case h4{margin:0 0 4px;font-size:18px;display:flex;gap:10px;align-items:center}
+.case .rule{margin-bottom:4px}
+.case ul{margin:4px 0 8px;padding-left:22px}
+.pf{padding:2px 12px;border-radius:99px;font-weight:800;font-size:15px;color:#fff}
+.pf.PASS{background:#15803d}.pf.FAIL{background:#b91c1c}
+.steps td{white-space:normal;max-width:none;vertical-align:top;font-family:inherit;font-size:15px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:1360px){.cols{grid-template-columns:1fr}.diagram{position:static}#seq{height:600px}.svcs{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}:root{--gut:96px}}
+@media(max-width:700px){.svcs,.radios{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Bảng điều khiển vận hành – Giao sự kiện tin cậy</h1>
+  <span id="conn">…</span>
+  <a class="lk" href="/" target="_blank">Web khách hàng</a>
+  <a class="lk" href="/mail" target="_blank">Hộp thư</a>
+  <button class="dng big" id="btnReset">Reset toàn bộ dữ liệu</button>
+</div>
+<main>
+  <section>
+    <div class="svcs" id="svcs"></div>
+  </section>
+
+  <div class="cols">
+    <section class="card diagram">
+      <h2 class="sec">Luồng giao tiếp trực tiếp</h2>
+      <p class="cap">Mỗi mũi tên là một lần giao tiếp thật giữa các process; process bị SIGKILL sẽ hiện ✖ trên đường sống của nó.</p>
+      <div class="dbar">
+        <button id="btnClearSeq">Xóa sơ đồ</button>
+        <label><input type="checkbox" id="pauseScroll"> Tạm dừng cuộn</label>
+        <span class="note" id="seqCnt"></span>
+      </div>
+      <div id="seq">
+        <div class="shead"><div class="g"></div><div class="hb" id="hb"></div></div>
+        <div id="seqBody"><div class="lifelines" id="ll"></div></div>
+      </div>
+      <div class="legend">
+        <span><i class="lg" style="color:#1d4ed8"></i> Yêu cầu</span>
+        <span><i class="lg d" style="color:#15803d"></i> Phản hồi</span>
+        <span><i class="lg" style="color:#6d28d9"></i> <i class="dbg"></i>Ghi database (transaction)</span>
+        <span><i class="lg" style="color:#b91c1c"></i> Lỗi</span>
+        <span><i class="lgk">✖</i> Process bị kill</span>
+        <span><i class="lgk" style="background:#d97706">⏸</i> Đang treo ở điểm dừng</span>
+      </div>
+    </section>
+
+    <section class="pn" id="panel">
+      <h2 class="sec" style="margin:0">Tạo lỗi</h2>
+
+      <div class="sect">
+        <h3>Chuẩn bị: tạo sự kiện để thử</h3>
+        <p>Bấm để khách hàng "hoàn tất" một video. Sender sẽ lưu job và tạo event (E42 hoặc E43) để gửi sang receiver.</p>
+        <div class="row">
+          <button class="pri big" id="btnJ42">Hoàn tất J42</button>
+          <button class="pri big" id="btnJ43">Hoàn tất J43</button>
+        </div>
+        <div class="fb" id="fbPrep"></div>
+      </div>
+
+      <div class="sect banner" id="banner">
+        <h3><span class="n">0</span>Trạng thái bẫy &amp; lỗi hiện tại</h3>
+        <div id="bannerList"></div>
+        <div class="row"><button class="ok big" id="btnRestore">Khôi phục tất cả</button></div>
+        <p class="note">Gỡ mọi bẫy, xóa lỗi receiver và khởi động lại các service đang DOWN.</p>
+        <div class="fb" id="fb0"></div>
+      </div>
+
+      <div class="sect" id="s1">
+        <h3><span class="n">1</span>Giết một process đúng lúc (kill thật)</h3>
+        <p>Đặt một "bẫy" trong code của service. Khi service chạy tới đúng điểm đó thì bị SIGKILL thật, giữa chừng công việc.</p>
+        <div class="see"><b>Bạn sẽ thấy:</b> trên sơ đồ hiện ✖ ở đường sống của service, thẻ service chuyển DOWN. Khởi động lại thì dữ liệu tự nhất quán.</div>
+        <div class="step">Bước 1 · Chọn service</div>
+        <div class="radios" id="kSvc"></div>
+        <div class="step">Bước 2 · Chọn thời điểm bị kill</div>
+        <div class="mk" id="kMk"></div>
+        <div class="step">Bước 3 · Chọn job kích hoạt</div>
+        <div class="radios" id="kJob"></div>
+        <label class="opt" style="display:none"><input type="checkbox" id="stopRelay"> Dừng relay trước (với F2, dễ thấy trạng thái DB hơn vì relay chưa kịp gửi đi)</label>
+        <div class="row"><button class="dng big" id="btnArm">Đặt bẫy và kích hoạt</button></div>
+        <ol class="prog" id="prog"></ol>
+        <div class="fb" id="fb1"></div>
+      </div>
+
+      <div class="sect" id="s2">
+        <h3><span class="n">2</span>Receiver trả lỗi cho relay (kiểm retry 1s → 3s → 9s)</h3>
+        <p>Bấm một hoặc nhiều nút để xếp hàng các lỗi liên tiếp (ví dụ 500 rồi 429). Relay gọi receiver lần nào thì nhận lỗi theo thứ tự đó, rồi tự thử lại.</p>
+        <div class="see"><b>Bạn sẽ thấy:</b> bảng <code>delivery_attempts</code> và sơ đồ: mỗi lần RETRYABLE cách nhau ≥1s, 3s, 9s.</div>
+        <div id="fpList"></div>
+        <div class="row"><button class="big" id="btnClearFault">Xóa lỗi</button></div>
+        <div class="fb" id="fb2"></div>
+      </div>
+
+      <div class="sect" id="s3">
+        <h3><span class="n">3</span>Gửi webhook giả vào receiver (kiểm chữ ký &amp; chống trùng)</h3>
+        <p>Gửi thẳng vào receiver-api, không qua relay. Cần đã có event E42 (bấm Hoàn tất J42 trước).</p>
+        <div class="see"><b>Bạn sẽ thấy:</b> mã HTTP thực tế bên cạnh mã mong đợi: xanh nếu khớp, đỏ nếu lệch.</div>
+        <div id="ijList"></div>
+        <div class="fb" id="fb3"></div>
+      </div>
+
+      <div class="sect" id="s4">
+        <h3><span class="n">4</span>Replay event DEAD</h3>
+        <p>Chỉ event DEAD mới replay được; giữ nguyên event_id và nội dung, relay sẽ gửi lại từ đầu.</p>
+        <div class="row"><input type="text" id="replayId" value="E42" size="8" style="font-size:18px"><button class="pri big" id="btnReplay">Replay</button></div>
+        <div class="fb" id="fb4"></div>
+      </div>
+    </section>
+  </div>
+
+  <details class="dbd" open>
+    <summary>Dữ liệu 2 database</summary>
+    <p class="note">Cập nhật mỗi giây từ <code>/api/state</code>. Ô vừa thay đổi sẽ nháy vàng.</p>
+    <div class="two">
+      <div><h3>Sender DB</h3><div id="dbSender"></div></div>
+      <div><h3>Receiver DB</h3><div id="dbReceiver"></div></div>
+    </div>
+  </details>
+
+  <section class="card">
+    <h2 class="sec">Ca kiểm</h2>
+    <p>Mỗi ca chạy mất 10–60 giây. Kết quả cũng được lưu trong thư mục <code>evidence/</code>.</p>
+    <div class="row" style="margin:0 0 12px"><button class="pri big" id="btnRunAll">Chạy tất cả</button><span id="caseStatus" style="font-size:16px;font-weight:600"></span></div>
+    <div id="cases"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function api(method,url,body){
+  var o={method:method,headers:{'Content-Type':'application/json'}};
+  if(method==='POST')o.body=JSON.stringify(body||{});
+  return fetch(url,o).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,json:j,text:t}})});
+}
+function pad(n,w){n=String(n);while(n.length<w)n='0'+n;return n}
+function fmtTime(ms){var d=new Date(ms);return pad(d.getHours(),2)+':'+pad(d.getMinutes(),2)+':'+pad(d.getSeconds(),2)+'.'+pad(d.getMilliseconds(),3)}
+function fmtUp(ms){if(ms==null)return'';var s=Math.floor(ms/1000);if(s<60)return s+' giây';var m=Math.floor(s/60);if(m<60)return m+' phút '+(s%60)+' giây';return Math.floor(m/60)+' giờ '+(m%60)+' phút'}
+function fb(id,ok,msg){var n=$(id);n.className='fb '+(ok?'ok':'er');n.textContent=(ok?'✓ ':'✗ ')+msg}
+function shortBody(r){var t=r.text||'';return t.length>160?t.slice(0,160)+'…':t}
+function post(url,body){return api('POST',url,body)}
+function netFail(id,what){return function(){fb(id,false,what+': lỗi mạng hoặc control không phản hồi')}}
+
+/* ---------- state ---------- */
+var SERVICES=[
+ {name:'sender-api',role:'nhận yêu cầu của khách, ghi job + outbox'},
+ {name:'relay',role:'đọc outbox và gửi webhook'},
+ {name:'receiver-api',role:'nhận webhook, kiểm chữ ký, lưu inbox'},
+ {name:'worker',role:'xử lý inbox, tạo bản tóm tắt + thư'}
+];
+var cardRefs={},paused={},lastState=null,lastUp={};
+function buildCards(){
+  var box=$('svcs');
+  SERVICES.forEach(function(s){
+    var c=el('div','svc'),r={card:c};
+    var nm=el('div','nm');nm.appendChild(el('b',null,s.name));r.badge=el('span','badge dn','DOWN');nm.appendChild(r.badge);r.chip=el('span');nm.appendChild(r.chip);
+    c.appendChild(nm);
+    c.appendChild(el('div','role',s.role));
+    r.meta=el('div','meta','…');c.appendChild(r.meta);
+    var row=el('div','row');
+    [['start','Khởi động','ok'],['stop','Dừng',''],['kill','Kill','dng']].forEach(function(a){
+      var b=el('button',a[2],a[1]);
+      b.onclick=function(){post('/api/svc/'+s.name+'/'+a[0]).then(function(x){if(!x.ok)alert(s.name+' '+a[0]+': lỗi '+x.status);pollState()},function(){alert('Lỗi mạng')})};
+      row.appendChild(b);
+    });
+    c.appendChild(row);box.appendChild(c);cardRefs[s.name]=r;
+  });
+}
+function updateCards(st){
+  var by={};(st.services||[]).forEach(function(x){by[x.name]=x});
+  SERVICES.forEach(function(s){
+    var r=cardRefs[s.name],x=by[s.name]||{};
+    lastUp[s.name]=!!x.up;
+    if(!x.up)delete paused[s.name];
+    r.badge.className='badge '+(x.up?'up':'dn');r.badge.textContent=x.up?'UP':'DOWN';
+    r.meta.textContent=(x.pid?'pid '+x.pid:'không có process')+(x.up&&x.sinceMs!=null?' · chạy '+fmtUp(x.sinceMs):'')+(x.port?' · cổng '+x.port:'');
+    var armed=st.armed&&st.armed[s.name],p=paused[s.name];
+    r.card.className='svc'+(x.up?'':' down')+(p?' paused':'');
+    clear(r.chip);
+    if(p)r.chip.appendChild(el('span','chip paused','⏸ ĐANG TREO'));
+    else if(armed)r.chip.appendChild(el('span','chip armed','BẪY: '+armed));
+  });
+  updateHead();
+}
+
+/* ---------- DB tables ---------- */
+var TABLES={
+ sender:[['jobs','job_id'],['outbox','event_id'],['delivery_attempts','attempt_id']],
+ receiver:[['inbox','source,event_id'],['video_summaries','video_id'],['mailbox','id']]
+};
+var TIMECOLS={completed_at:1,next_attempt_at:1,created_at:1,started_at:1,finished_at:1,received_at:1,processed_at:1,sent_at:1};
+var BADGE_COLS={status:1,outcome:1};
+var prevDb={};
+function renderDb(boxId,group,data){
+  var box=$(boxId);clear(box);
+  TABLES[group].forEach(function(t){
+    var name=t[0],keys=t[1].split(','),rows=(data&&data[name])||[];
+    var prev=prevDb[group+'.'+name]||null,next={};
+    box.appendChild(el('h4',null,name+' ('+rows.length+' dòng)'));
+    var wrap=el('div','tbl'),tb=el('table');
+    if(!rows.length){var tr0=el('tr');tr0.appendChild(el('td','emp','(trống)'));tb.appendChild(tr0)}
+    else{
+      var cols=Object.keys(rows[0]),hr=el('tr');
+      cols.forEach(function(c){hr.appendChild(el('th',null,c))});tb.appendChild(hr);
+      rows.forEach(function(row){
+        var key=keys.map(function(k){return row[k]}).join('|'),old=prev&&prev[key];
+        next[key]=row;
+        var tr=el('tr');
+        cols.forEach(function(c){
+          var v=row[c],td=el('td');
+          if(BADGE_COLS[c]&&v!=null)td.appendChild(el('span','bd '+v,String(v)));
+          else if(TIMECOLS[c]&&typeof v==='number'&&v>1e11){td.textContent=fmtTime(v);td.title=String(v)}
+          else{var s=v==null?'':String(v);td.textContent=s;td.title=s}
+          if(prev&&(!old||old[c]!==v))td.classList.add('fl');
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+    }
+    wrap.appendChild(tb);box.appendChild(wrap);prevDb[group+'.'+name]=next;
+  });
+}
+var stateBusy=false;
+function pollState(){
+  if(stateBusy)return;stateBusy=true;
+  api('GET','/api/state').then(function(r){
+    if(!r.ok||!r.json)throw 0;
+    var st=r.json;lastState=st;
+    $('conn').textContent='● Đã kết nối · '+fmtTime(st.now||Date.now());$('conn').style.color='#15803d';
+    updateCards(st);
+    renderDb('dbSender','sender',st.db&&st.db.sender);
+    renderDb('dbReceiver','receiver',st.db&&st.db.receiver);
+    renderBanner();checkKf();
+  }).catch(function(){$('conn').textContent='● Mất kết nối control';$('conn').style.color='#b91c1c'})
+  .then(function(){stateBusy=false});
+}
+
+/* ---------- sequence diagram ---------- */
+var LANES=['client','sender-api','sender-db','relay','receiver-api','receiver-db','worker'];
+var LNAME=['Khách hàng','sender-api','Sender DB','relay','receiver-api','Receiver DB','worker'];
+var LKIND=['cl','sv','db','sv','sv','db','sv'];
+var hbRefs=[];
+var LX=[6,22,34,46,66,78,90]; // tâm mỗi cột (%), nhóm: Khách hàng | Bên gửi (3) | Bên nhận (3)
+var GRID=(function(){var a=[LX[0]];for(var i=0;i<6;i++){var h=(LX[i+1]-LX[i])/2;a.push(h,h)}a.push(100-LX[6]);return a.map(function(x){return x+'%'}).join(' ')})();
+function buildSeqHead(){
+  var hb=$('hb');
+  [['Bên gửi (sender)','g1',LX[1]-6.5,LX[3]+6.5],['Bên nhận (receiver)','g2',LX[4]-6.5,LX[6]+6.5]].forEach(function(g){
+    var f=el('div','grp '+g[1]);f.style.left=g[2]+'%';f.style.width=(g[3]-g[2])+'%';f.appendChild(el('span',null,g[0]));hb.appendChild(f);
+  });
+  LANES.forEach(function(l,i){
+    var d=el('div',LKIND[i]);d.style.position='absolute';d.style.top='40px';d.style.margin='0';d.style.boxSizing='border-box';d.style.minHeight='74px';d.style.display='flex';d.style.flexDirection='column';d.style.justifyContent='center';d.style.left=(LX[i]-5.5)+'%';d.style.width='11%';d.appendChild(document.createTextNode(i===2||i===5?'⛁ '+LNAME[i]:LNAME[i]));
+    var st=null;
+    if(LKIND[i]==='sv'){st=el('span','st');st.appendChild(el('i'));st.appendChild(document.createTextNode('…'))}
+    if(st)d.appendChild(st);
+    hb.appendChild(d);hbRefs[i]={box:d,st:st};
+    var ln=el('i');ln.style.left='calc('+LX[i]+'% - 1px)';$('ll').appendChild(ln);hbRefs[i].ll=ln;
+  });
+}
+function updateHead(){
+  LANES.forEach(function(l,i){
+    var h=hbRefs[i];if(!h.st)return;
+    var up=lastUp[l]!==false&&lastUp[l]!==undefined?true:false;
+    h.box.className='sv'+(up?'':' dn');
+    h.st.lastChild.textContent=up?'UP':'DOWN';
+    h.ll.className=up?'':'dn';
+  });
+}
+var lastEv=0,evBusy=false,rowCount=0,MAXROWS=200;
+var ERR_RE=/(\b[45]\d\d\b|lỗi|error|fail|timeout|treo|từ chối|reject|dead|sai)/i;
+function nearBottom(c){return c.scrollHeight-c.scrollTop-c.clientHeight<60}
+function addEvent(e){
+  var a=LANES.indexOf(e.from),b=LANES.indexOf(e.to),label=String(e.label==null?'':e.label),kind=e.kind||'note';
+  if(a<0&&b<0)return null;if(a<0)a=b;if(b<0)b=a;
+  var row=el('div','srow k-'+kind+' new'),gt=el('div','gt');
+  gt.appendChild(el('b',null,'#'+e.id));gt.appendChild(el('br'));gt.appendChild(document.createTextNode(fmtTime(e.ts)));
+  row.appendChild(gt);
+  if(kind==='note'&&label.charAt(0)==='↺'){
+    row.className='srow sepr new';
+    var sp=el('div','sep');sp.appendChild(el('span',null,'Phiên mới – dữ liệu đã reset'));row.appendChild(sp);
+    return row;
+  }
+  var lanes=el('div','lanes');lanes.style.gridTemplateColumns=GRID;
+  if(a===b){
+    var sf=el('div','self'),bx=el('div','sbox '+kind);
+    sf.style.gridColumn=(2*a+1)+' / '+(2*a+3);
+    var pre=kind==='pause'?'⏸ ':kind==='kill'?'✖ ':kind==='start'?'▶ ':'';
+    if(kind==='db'){bx.appendChild(el('span','dbg'))}
+    bx.appendChild(document.createTextNode(pre&&label.indexOf(pre.charAt(0))===0?label:pre+label));
+    sf.appendChild(bx);lanes.appendChild(sf);
+  }else{
+    var right=a<b,lo=Math.min(a,b),hi=Math.max(a,b);
+    var cls=kind==='err'?'c-err':kind==='db'?'c-db':kind==='res'?(ERR_RE.test(label)?'c-err':'c-res'):kind==='req'?'c-req':'c-oth';
+    var ar=el('div','ar '+cls+(right?' r':' l')+(kind==='res'?' d':''));
+    ar.style.gridColumn=(2*lo+2)+' / '+(2*hi+2);
+    var pill=el('div','pill'),t=el('span','t');
+    if(kind==='db')pill.appendChild(el('span','dbg'));
+    t.textContent=label;pill.appendChild(t);
+    ar.appendChild(pill);ar.appendChild(el('div','ln'));
+    lanes.appendChild(ar);
+  }
+  row.appendChild(lanes);
+  return row;
+}
+function applyEvent(e){
+  if(e.kind==='pause')paused[e.from]=e.label;
+  else if(e.kind==='kill'||e.kind==='start'){delete paused[e.from]}
+  if(e.kind==='kill')onKillEvent(e.from);
+}
+function staleBanner(on){
+  var b=$('staleBn');
+  if(!b){if(!on)return;b=el('div');b.id='staleBn';b.style.cssText='background:#fee2e2;border:3px solid #b91c1c;color:#7f1d1d;border-radius:10px;padding:12px 16px;margin:0 0 12px;font-weight:700;font-size:17px';b.textContent='Máy chủ đang chạy BẢN CŨ nên sơ đồ không có dữ liệu. Hãy đóng cửa sổ đang chạy node start.js, rồi chạy lại: node start.js';$('seq').parentNode.insertBefore(b,$('seq'))}
+  b.style.display=on?'block':'none';
+}
+function pollEvents(){
+  if(evBusy)return;evBusy=true;
+  api('GET','/api/events?since='+lastEv).then(function(r){
+    staleBanner(r.status===404);
+    if(!r.ok||!r.json)throw 0;
+    var evs=r.json.events||[],body=$('seqBody'),box=$('seq');
+    if(r.json.lastEventId!=null&&r.json.lastEventId<lastEv){lastEv=r.json.lastEventId;return}
+    if(!evs.length){if(r.json.lastEventId>lastEv)lastEv=r.json.lastEventId;return}
+    var stick=nearBottom(box)&&!$('pauseScroll').checked;
+    var shown=[];
+    evs.forEach(function(e){
+      try{applyEvent(e);var row=addEvent(e);if(row){body.appendChild(row);rowCount++;shown.push(row)}}catch(x){}
+      if(e.id>lastEv)lastEv=e.id;
+    });
+    while(rowCount>MAXROWS){var f=body.children[1];if(!f)break;body.removeChild(f);rowCount--}
+    $('seqCnt').textContent=rowCount+' sự kiện';
+    setTimeout(function(){shown.forEach(function(r2){r2.classList.remove('new')})},1800);
+    if(stick)box.scrollTop=box.scrollHeight;
+    if(r.json.lastEventId>lastEv)lastEv=r.json.lastEventId;
+  }).catch(function(){}).then(function(){evBusy=false});
+}
+$('btnClearSeq').onclick=function(){
+  var body=$('seqBody');
+  while(body.children.length>1)body.removeChild(body.lastChild);
+  rowCount=0;$('seqCnt').textContent='0 sự kiện';
+};
+
+/* ---------- complete job (fire and forget with timeout) ---------- */
+function completeJob(job){
+  var ac=typeof AbortController!=='undefined'?new AbortController():null;
+  var to=setTimeout(function(){if(ac)ac.abort()},8000);
+  var o={method:'POST',headers:{'Content-Type':'application/json'},body:'{}'};if(ac)o.signal=ac.signal;
+  return fetch('/api/customer/jobs/'+encodeURIComponent(job)+'/complete',o)
+    .then(function(r){clearTimeout(to);return r.status})
+    .catch(function(){clearTimeout(to);return null});
+}
+function doPrep(job){
+  fb('fbPrep',true,'Đang gửi "Hoàn tất '+job+'"…');
+  completeJob(job).then(function(s){
+    if(s==null)fb('fbPrep',false,'Hoàn tất '+job+': không nhận được phản hồi (quá 8 giây hoặc service DOWN)');
+    else fb('fbPrep',s>=200&&s<300,'Hoàn tất '+job+' → HTTP '+s);
+    pollState();
+  });
+}
+$('btnJ42').onclick=function(){doPrep('J42')};
+$('btnJ43').onclick=function(){doPrep('J43')};
+
+/* ---------- section 0: banner ---------- */
+var faultQ=null,bannerSig='';
+function renderBanner(){
+  var armed=(lastState&&lastState.armed)||{},items=[];
+  SERVICES.forEach(function(s){if(armed[s.name])items.push({t:'trap',svc:s.name,m:armed[s.name]})});
+  if(faultQ&&faultQ.length)items.push({t:'fault',q:faultQ});
+  var sig=JSON.stringify(items);if(sig===bannerSig)return;bannerSig=sig;
+  var box=$('bannerList');clear(box);
+  if(!items.length){box.appendChild(el('div','none','Không có bẫy hay lỗi nào đang đặt. Hệ thống chạy bình thường.'));return}
+  items.forEach(function(it){
+    var d=el('div','bi'),b=el('button',null,'Gỡ');
+    if(it.t==='trap'){
+      d.appendChild(el('span',null,'Bẫy đang chờ: '+it.svc+' sẽ bị kill tại '+it.m));
+      b.onclick=function(){post('/api/disarm',{service:it.svc}).then(function(r){fb('fb0',r.ok,'Gỡ bẫy '+it.svc+(r.ok?' xong':' lỗi '+r.status));pollState()},netFail('fb0','Gỡ bẫy'))};
+    }else{
+      d.appendChild(el('span',null,'Receiver sẽ trả lần lượt: '+it.q.join(' → ')+' → bình thường (đã đặt từ bảng này; có thể đã dùng hết)'));
+      b.onclick=function(){clearFault('fb0')};
+    }
+    d.appendChild(b);box.appendChild(d);
+  });
+}
+function setFault(arr,fid){
+  return post('/api/fault',{responses:arr}).then(function(r){
+    if(r.ok){faultQ=arr.length?arr.slice():null;renderBanner()}
+    return r;
+  });
+}
+function clearFault(fid){
+  return setFault([]).then(function(r){fb(fid,r.ok,r.ok?'Đã xóa lỗi receiver':'Xóa lỗi thất bại (HTTP '+r.status+')')},netFail(fid,'Xóa lỗi'));
+}
+$('btnRestore').onclick=function(){
+  fb('fb0',true,'Đang khôi phục…');
+  var jobs=SERVICES.map(function(s){return post('/api/disarm',{service:s.name}).catch(function(){return{ok:false}})});
+  jobs.push(setFault([]).catch(function(){return{ok:false}}));
+  Promise.all(jobs).then(function(){
+    var down=SERVICES.filter(function(s){return lastUp[s.name]===false}).map(function(s){return s.name});
+    return Promise.all(down.map(function(n){return post('/api/svc/'+n+'/start').catch(function(){return{ok:false}})})).then(function(){return down});
+  }).then(function(down){
+    delete kf.svc;kf.state=null;renderProg();
+    fb('fb0',true,'Đã gỡ mọi bẫy, xóa lỗi'+(down.length?', khởi động lại: '+down.join(', '):', không service nào bị DOWN'));
+    pollState();
+  }).catch(function(){fb('fb0',false,'Khôi phục gặp lỗi')});
+};
+
+/* ---------- section 1: kill builder ---------- */
+var MOMENTS={
+ 'sender-api':[['Giữa transaction – sau khi cập nhật job, trước COMMIT (F1)','sender.in_txn'],['Ngay sau COMMIT, trước khi trả lời khách (F2)','sender.after_commit']],
+ 'relay':[['Sau khi ghi attempt STARTED, trước khi gọi HTTP (F3)','relay.after_started_commit'],['Đã nhận phản hồi nhưng chưa ghi kết quả vào DB','relay.after_http_before_mark']],
+ 'receiver-api':[['Đã COMMIT inbox nhưng chưa trả 202 (F6c)','receiver.after_commit_before_202']],
+ 'worker':[['Giữa transaction – đã cập nhật video, chưa COMMIT (F7)','worker.in_txn']]
+};
+var PRESETS=[
+ ['F1','sender-api','sender.in_txn','J42',false],['F2','sender-api','sender.after_commit','J42',true],
+ ['F3','relay','relay.after_started_commit','J42',false],['F6c','receiver-api','receiver.after_commit_before_202','J42',false],
+ ['F7','worker','worker.in_txn','J42',false]
+];
+var kb={svc:'sender-api',marker:'sender.in_txn',job:'J42'};
+var kf={state:null,svc:null,marker:null,t0:0};
+function radioCard(group,value,label,checked,onsel){
+  var l=el('label','rc'+(checked?' sel':'')),i=el('input');i.type='radio';i.name=group;i.value=value;i.checked=checked;
+  i.onchange=function(){onsel(value)};l.appendChild(i);l.appendChild(el('span',null,label));return l;
+}
+function renderBuilder(){
+  var a=$('kSvc');clear(a);
+  SERVICES.forEach(function(s){a.appendChild(radioCard('ksvc',s.name,s.name,kb.svc===s.name,function(v){kb.svc=v;kb.marker=MOMENTS[v][0][1];renderBuilder()}))});
+  var m=$('kMk');clear(m);
+  MOMENTS[kb.svc].forEach(function(x){
+    var l=el('label','rc'+(kb.marker===x[1]?' sel':'')),i=el('input');i.type='radio';i.name='kmk';i.checked=kb.marker===x[1];
+    i.onchange=function(){kb.marker=x[1];renderBuilder()};
+    var w=el('span');w.appendChild(document.createTextNode(x[0]));w.appendChild(el('code',null,x[1]));
+    l.appendChild(i);l.appendChild(w);m.appendChild(l);
+  });
+  var j=$('kJob');clear(j);
+  ['J42','J43'].forEach(function(id){j.appendChild(radioCard('kjob',id,'Job '+id,kb.job===id,function(v){kb.job=v;renderBuilder()}))});
+}
+function buildPresets(){
+  if(!$('presets'))return;
+  PRESETS.forEach(function(p){
+    var b=el('button',null,p[0]);b.title=p[1]+' · '+p[2];
+    b.onclick=function(){kb.svc=p[1];kb.marker=p[2];kb.job=p[3];$('stopRelay').checked=p[4];renderBuilder();fb('fb1',true,'Đã chọn kịch bản '+p[0]+': '+p[1]+' @ '+p[2]+'. Bấm "Đặt bẫy và kích hoạt".')};
+    $('presets').appendChild(b);
+  });
+  var lab=el('div','note','Kịch bản nhanh:');$('presets').insertBefore(lab,$('presets').firstChild);
+}
+function renderProg(){
+  var ol=$('prog');clear(ol);
+  if(!kf.state){return}
+  var s=kf.svc,st=kf.state;
+  function li(cls,txt){var x=el('li',cls,txt);ol.appendChild(x);return x}
+  li('done','① Đã đặt bẫy ✓ ('+kf.marker+')');
+  if(st==='wait'){li('act','② Đang chờ chạm bẫy… (process '+s+' sẽ bị kill khi chạy tới đó)');li('','③ Process bị kill');li('','④ Khởi động lại để xem hệ thống tự phục hồi');return}
+  if(st==='timeout'){li('bad','② Chưa chạm bẫy sau 25 giây. Service có thể đang DOWN hoặc event chưa tới đúng điểm đó; thử Hoàn tất job khác.');return}
+  li('done','② Đã chạm bẫy ✓');
+  li('done','③ Process '+s+' đã bị kill ✓');
+  if(st==='killed'){
+    var x=li('act','④ Bấm Khởi động lại '+s+' để xem hệ thống tự phục hồi ');
+    var b=el('button','ok','Khởi động lại '+s);
+    b.onclick=function(){post('/api/svc/'+s+'/start').then(function(r){fb('fb1',r.ok,r.ok?'Đã khởi động lại '+s:'Khởi động '+s+' lỗi '+r.status);pollState()},netFail('fb1','Khởi động'))};
+    x.appendChild(b);
+  }else li('done','④ '+s+' đã chạy lại ✓ – hệ thống tự phục hồi (xem bảng DB và sơ đồ)');
+}
+function onKillEvent(lane){if(kf.state==='wait'&&kf.svc===lane){kf.state='killed';renderProg()}}
+function checkKf(){
+  if(!kf.state||!kf.svc)return;
+  var up=lastUp[kf.svc];
+  if(kf.state==='wait'){
+    if(up===false){kf.state='killed';renderProg()}
+    else if(Date.now()-kf.t0>25000){kf.state='timeout';renderProg()}
+  }else if(kf.state==='killed'&&up===true&&Date.now()-kf.killT>1500){kf.state='back';renderProg()}
+}
+var origRender=renderProg;
+renderProg=function(){if(kf.state==='killed'&&!kf.killT)kf.killT=Date.now();origRender()};
+$('btnArm').onclick=function(){
+  var svc=kb.svc,marker=kb.marker,job=kb.job;
+  if(lastUp[svc]===false){fb('fb1',false,svc+' đang DOWN. Hãy khởi động nó trước (thẻ service phía trên).');return}
+  var btn=$('btnArm');btn.disabled=true;
+  var pre=Promise.resolve();
+  if($('stopRelay').checked&&svc!=='relay')pre=post('/api/svc/relay/stop').catch(function(){});
+  pre.then(function(){return post('/api/arm',{service:svc,marker:marker,autoKill:true})}).then(function(r){
+    btn.disabled=false;
+    if(!r.ok){fb('fb1',false,'Đặt bẫy thất bại (HTTP '+r.status+') '+shortBody(r));return}
+    kf={state:'wait',svc:svc,marker:marker,t0:Date.now(),killT:0};
+    renderProg();fb('fb1',true,'Đã đặt bẫy '+marker+'. Đang gửi Hoàn tất '+job+' để kích hoạt…');
+    pollState();
+    completeJob(job).then(function(s){
+      if(s!=null)fb('fb1',true,'Đã đặt bẫy; Hoàn tất '+job+' → HTTP '+s+'. Theo dõi sơ đồ bên trái.');
+      else fb('fb1',true,'Đã đặt bẫy; yêu cầu Hoàn tất '+job+' không có phản hồi (bình thường nếu process vừa bị kill).');
+      pollState();
+    });
+  },function(){btn.disabled=false;fb('fb1',false,'Đặt bẫy: lỗi mạng')});
+};
+
+/* ---------- section 2: receiver faults ---------- */
+var FAULT_LABEL={'500':'500','429':'429','hang':'treo'};
+function faultNote(){return faultQ&&faultQ.length?'Hàng đợi lỗi: '+faultQ.map(function(x){return FAULT_LABEL[x]}).join(' → ')+'. Bây giờ bấm "Hoàn tất J42" ở đầu panel.':'Chưa có lỗi nào trong hàng đợi.'}
+function buildFaults(){
+  [['500','Receiver trả lỗi 500','Lỗi máy chủ: relay chờ 1s rồi gửi lại.'],
+   ['429','Receiver trả lỗi 429','Quá tải (kèm Retry-After): relay chờ rồi gửi lại.'],
+   ['hang','Receiver treo (timeout)','Không trả lời: relay chờ 2 giây rồi tính là lỗi.']].forEach(function(f){
+    var d=el('div','fp');var r=el('div','row');
+    var b=el('button','big','＋ '+f[1]);
+    b.onclick=function(){
+      var q=(faultQ||[]).concat([f[0]]);
+      setFault(q).then(function(r1){fb('fb2',r1.ok,r1.ok?faultNote():'Đặt lỗi thất bại (HTTP '+r1.status+')')},netFail('fb2','Đặt lỗi'));
+    };
+    r.appendChild(b);r.appendChild(el('span','note',f[2]));d.appendChild(r);$('fpList').appendChild(d);
+  });
+}
+$('btnClearFault').onclick=function(){clearFault('fb2')};
+
+/* ---------- section 3: inject ---------- */
+var INJ=[
+ ['valid','Webhook hợp lệ','Chữ ký đúng, timestamp mới: receiver nhận.',202,''],
+ ['bad_signature','Sai chữ ký','HMAC không khớp: bị từ chối.',401,''],
+ ['tampered','Bị sửa body','Ký đúng rồi sửa 1 byte: chữ ký không còn khớp.',401,''],
+ ['stale','Timestamp quá cũ','Lệch −400 giây: chống replay.',401,''],
+ ['future','Timestamp ở tương lai','Lệch +400 giây: bị từ chối.',401,''],
+ ['duplicate','Gửi trùng','Y hệt event đã có: trả 202 nhưng không thêm dòng.',202,' (không thêm dòng)'],
+ ['conflict','Cùng ID, khác nội dung','Cùng event_id nhưng summary khác: xung đột.',409,'']
+];
+function buildInject(){
+  INJ.forEach(function(f){
+    var d=el('div','ij'),b=el('button',null,f[1]);
+    var tx=el('div','tx',f[2]);
+    var ex=el('span','ex');ex.appendChild(document.createTextNode('mong đợi '));ex.appendChild(el('span','http',String(f[3])));
+    var act=el('span');
+    b.onclick=function(){
+      clear(act);
+      post('/api/inject',{kind:f[0]}).then(function(r){
+        var j=r.json||{},s=j.status!=null?j.status:r.status;
+        clear(act);act.appendChild(document.createTextNode('thực tế '));
+        act.appendChild(el('span','http '+(s===f[3]?'good':'bad'),String(s)+(s===f[3]?' ✓':' ✗')));
+        fb('fb3',s===f[3],f[1]+': nhận HTTP '+s+(s===f[3]?' đúng như mong đợi':' (mong đợi '+f[3]+')'));
+      },function(){act.appendChild(el('span','http bad','lỗi mạng'));fb('fb3',false,f[1]+': lỗi mạng')});
+    };
+    d.appendChild(b);d.appendChild(tx);d.appendChild(ex);d.appendChild(act);
+    $('ijList').appendChild(d);
+  });
+}
+
+/* ---------- section 4: replay ---------- */
+$('btnReplay').onclick=function(){
+  var id=$('replayId').value.trim()||'E42';
+  post('/api/events/'+encodeURIComponent(id)+'/replay').then(function(r){
+    fb('fb4',r.ok,'Replay '+id+' → HTTP '+r.status+' '+shortBody(r));pollState();
+  },netFail('fb4','Replay'));
+};
+
+/* ---------- reset ---------- */
+$('btnReset').onclick=function(){
+  if(!confirm('Reset toàn bộ dữ liệu? Job, sự kiện, thư và bản tóm tắt sẽ về trạng thái ban đầu (J42, J43).'))return;
+  post('/api/reset').then(function(r){
+    paused={};faultQ=null;kf={state:null};renderProg();renderBanner();
+    fb('fb0',r.ok,r.ok?'Đã reset toàn bộ dữ liệu':'Reset lỗi HTTP '+r.status);pollState();
+  },netFail('fb0','Reset'));
+};
+
+/* ---------- cases ---------- */
+var caseUI={},running=false;
+function setRunning(on,msg){
+  running=on;$('btnRunAll').disabled=on;
+  Object.keys(caseUI).forEach(function(k){caseUI[k].btn.disabled=on});
+  var cs=$('caseStatus');clear(cs);
+  if(on){cs.appendChild(el('span','spin'));cs.appendChild(document.createTextNode(' '+(msg||'Đang chạy…')))}
+}
+function loadCases(){
+  api('GET','/api/cases').then(function(r){
+    if(!r.ok||!Array.isArray(r.json))throw 0;
+    var box=$('cases');clear(box);caseUI={};
+    r.json.forEach(function(c){
+      var d=el('div','case'),h=el('h4');
+      h.appendChild(el('span',null,c.id+' – '+(c.title||'')));
+      var ui={badge:el('span')};h.appendChild(ui.badge);
+      ui.btn=el('button',null,'Chạy');ui.btn.style.marginLeft='auto';
+      ui.btn.onclick=function(){runCase(c.id)};h.appendChild(ui.btn);d.appendChild(h);
+      if(c.rule)d.appendChild(el('div','rule','Quy tắc: '+c.rule));
+      var ul=el('ul');(c.expected||[]).forEach(function(e){ul.appendChild(el('li',null,e))});d.appendChild(ul);
+      ui.out=el('div');d.appendChild(ui.out);caseUI[c.id]=ui;box.appendChild(d);
+    });
+  }).catch(function(){$('caseStatus').textContent='Không tải được danh sách ca kiểm'});
+}
+function renderResult(res){
+  var ui=caseUI[res.id];if(!ui)return;
+  clear(ui.badge);ui.badge.appendChild(el('span','pf '+(res.pass?'PASS':'FAIL'),res.pass?'PASS':'FAIL'));
+  clear(ui.out);
+  var tb=el('table','steps'),hr=el('tr');
+  ['','Mong đợi','Quan sát'].forEach(function(h){hr.appendChild(el('th',null,h))});tb.appendChild(hr);
+  (res.steps||[]).forEach(function(s){
+    var tr=el('tr'),m=el('td',null,s.pass?'✓':'✗');m.style.color=s.pass?'#15803d':'#b91c1c';m.style.fontWeight='800';m.style.fontSize='18px';
+    tr.appendChild(m);tr.appendChild(el('td',null,s.expected));tr.appendChild(el('td',null,s.observed));tb.appendChild(tr);
+  });
+  ui.out.appendChild(tb);
+  if(res.evidenceDir)ui.out.appendChild(el('div','note','Bằng chứng: '+res.evidenceDir));
+}
+function handleErr(r){$('caseStatus').textContent=r.status===409?'Đang có ca khác chạy, hãy đợi xong rồi thử lại.':'Lỗi khi chạy ca kiểm (HTTP '+r.status+')'}
+function runCase(id){
+  if(running)return;setRunning(true,'Đang chạy '+id+'…');
+  api('POST','/api/cases/'+encodeURIComponent(id)+'/run').then(function(r){
+    setRunning(false);if(!r.ok||!r.json){handleErr(r);return}
+    renderResult(r.json);$('caseStatus').textContent='Xong '+id+'. Kết quả cũng được lưu trong evidence/.';
+  }).catch(function(){setRunning(false);$('caseStatus').textContent='Lỗi mạng'});
+}
+$('btnRunAll').onclick=function(){
+  if(running)return;setRunning(true,'Đang chạy tất cả ca (có thể mất vài phút)…');
+  api('POST','/api/cases/run-all').then(function(r){
+    setRunning(false);if(!r.ok||!Array.isArray(r.json)){handleErr(r);return}
+    r.json.forEach(renderResult);
+    var p=r.json.filter(function(x){return x.pass}).length;
+    $('caseStatus').textContent='Xong: '+p+'/'+r.json.length+' ca PASS. Kết quả cũng được lưu trong evidence/.';
+  }).catch(function(){setRunning(false);$('caseStatus').textContent='Lỗi mạng'});
+};
+
+/* ---------- init ---------- */
+buildCards();buildSeqHead();buildPresets();renderBuilder();buildFaults();buildInject();renderBanner();loadCases();
+pollState();pollEvents();
+setInterval(pollState,1000);setInterval(pollEvents,500);
+})();
+</script>
+</body>
+</html>
