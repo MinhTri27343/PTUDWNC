@@ -1,0 +1,6 @@
+{
+  "map": "http://localhost:5174",
+  "products": "http://localhost:5175",
+  "cart": "http://localhost:5176",
+  "api": "http://localhost:5180"
+}

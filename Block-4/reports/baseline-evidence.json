@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-10-15T05:40:58.069Z",
+  "baseline": {
+    "description": "Inventory ran with signature verification disabled. The request bypassed Order API.",
+    "direct_request": {
+      "method": "POST",
+      "path": "/reservations",
+      "body": {
+        "sku": "SKU-RED-CHAIR",
+        "quantity": 1
+      },
+      "status": 201
+    },
+    "reservations_before": 0,
+    "reservations_after": 1,
+    "conclusion": "VULNERABILITY_REPRODUCED"
+  },
+  "secured_valid_order": {
+    "reservations_before": 0,
+    "reservations_after": 1,
+    "unsigned_rejected_status": 401,
+    "reservations_after_rejected_request": 1,
+    "order_api_status": 201,
+    "inventory_call_components_recorded_by_order_api": {
+      "method": "POST",
+      "path": "/reservations",
+      "timestamp": "1792042858023",
+      "nonce": "ueFhb9hl4YlQxdkhkT83pDFvm4Egprda3d72Q397CCs",
+      "body_sha256": "e60bb897a1560438de2c53d399633d3d00cf8b354cc522bc1de25adc71bdf86d",
+      "canonical_format": "METHOD\\nPATH\\nTIMESTAMP\\nNONCE\\nSHA256_HEX(BODY_RAW)",
+      "signature_sent": true
+    },
+    "conclusion": "VALID_SIGNED_REQUEST_ACCEPTED"
+  }
+}

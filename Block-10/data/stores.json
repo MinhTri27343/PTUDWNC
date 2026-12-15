@@ -1,0 +1,5 @@
+[
+  { "id": "q1", "name": "ShopLite Nguyễn Huệ", "address": "48 Nguyễn Huệ, Quận 1", "distance": "0.8 km" },
+  { "id": "q3", "name": "ShopLite Võ Văn Tần", "address": "221 Võ Văn Tần, Quận 3", "distance": "2.4 km" },
+  { "id": "bt", "name": "ShopLite Landmark", "address": "720A Điện Biên Phủ, Bình Thạnh", "distance": "3.7 km" }
+]

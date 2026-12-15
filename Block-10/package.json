@@ -1,0 +1,20 @@
+{
+  "name": "shoplite-micro-frontends",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n API,SHELL,MAP,PRODUCTS,CART -c cyan,blue,green,magenta,yellow \"npm run dev -w @shoplite/demo-api\" \"npm run dev -w @shoplite/shell\" \"npm run dev -w @shoplite/map-react\" \"npm run dev -w @shoplite/products-vue\" \"npm run dev -w @shoplite/cart-svelte\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "preview": "concurrently -k -n API,SHELL,MAP,PRODUCTS,CART \"npm run start -w @shoplite/demo-api\" \"npm exec -w @shoplite/shell -- vite preview --port 5173 --strictPort\" \"npm exec -w @shoplite/map-react -- vite preview --port 5174 --strictPort\" \"npm exec -w @shoplite/products-vue -- vite preview --port 5175 --strictPort\" \"npm exec -w @shoplite/cart-svelte -- vite preview --port 5176 --strictPort\"",
+    "test": "npm run build -w @shoplite/demo-api && node --test tests/api.test.mjs && tsx --test apps/products-vue/src/product-message.test.ts",
+    "report:html": "node scripts/render-report.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

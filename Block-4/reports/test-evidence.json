@@ -1,0 +1,765 @@
+{
+  "generated_at": "2026-10-15T05:41:03.183Z",
+  "result": "PASS",
+  "node": "v22.16.0",
+  "libraries": {
+    "express": "4.22.3",
+    "bcrypt": "5.1.1",
+    "jsonwebtoken": "9.0.3",
+    "cookie-parser": "1.4.7",
+    "dotenv": "18.0.8"
+  },
+  "scope": "HMAC mandatory path + refresh extension; Ed25519/kid rotation not implemented",
+  "cases": [
+    {
+      "name": "baseline_unsigned_bypass",
+      "at": "2026-10-15T05:40:57.533Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 201,
+      "actual_status": 201,
+      "response": {
+        "reservation": {
+          "id": "r-1",
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "reservations_before": 0,
+      "reservations_after": 1,
+      "server_log": [],
+      "pass": true
+    },
+    {
+      "name": "missing_signature",
+      "at": "2026-10-15T05:40:58.294Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthenticated"
+      },
+      "reservations_before": 0,
+      "reservations_after": 0,
+      "server_log": [
+        "[inventory] rejected internal request: missing signing header"
+      ],
+      "pass": true
+    },
+    {
+      "name": "wrong_signature",
+      "at": "2026-10-15T05:40:58.349Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json",
+          "x-service-timestamp": "1792042858346",
+          "x-service-nonce": "j3LBcAIbtDBqQkTLCYWrW6UthwG547YmwkUMLF0w8Hs",
+          "x-service-signature": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthenticated"
+      },
+      "reservations_before": 0,
+      "reservations_after": 0,
+      "server_log": [
+        "[inventory] rejected internal request: invalid signature"
+      ],
+      "pass": true
+    },
+    {
+      "name": "body_tampered_after_signing",
+      "at": "2026-10-15T05:40:58.395Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json",
+          "x-service-timestamp": "1792042858393",
+          "x-service-nonce": "U-P5hZhBA0tICqWxX4s7-kaHHd96gSDjzWnqmZ2rAY0",
+          "x-service-signature": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 2
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthenticated"
+      },
+      "reservations_before": 0,
+      "reservations_after": 0,
+      "server_log": [
+        "[inventory] rejected internal request: invalid signature"
+      ],
+      "pass": true
+    },
+    {
+      "name": "timestamp_outside_window",
+      "at": "2026-10-15T05:40:58.441Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json",
+          "x-service-timestamp": "1792042797439",
+          "x-service-nonce": "ANU3HINCryq-Uhy5fc1NQSMXM8ak1nNGiHof5i6S-zE",
+          "x-service-signature": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthenticated"
+      },
+      "reservations_before": 0,
+      "reservations_after": 0,
+      "server_log": [
+        "[inventory] rejected internal request: timestamp outside window"
+      ],
+      "pass": true
+    },
+    {
+      "name": "valid_signed_once",
+      "at": "2026-10-15T05:40:58.487Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json",
+          "x-service-timestamp": "1792042858486",
+          "x-service-nonce": "PzVWI7K0m1h2-HOyVPq6ZEOMO8WZuXS2wN9znP-Raxo",
+          "x-service-signature": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 201,
+      "actual_status": 201,
+      "response": {
+        "reservation": {
+          "id": "r-1",
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "reservations_before": 0,
+      "reservations_after": 1,
+      "server_log": [],
+      "pass": true
+    },
+    {
+      "name": "replay_same_signed_request",
+      "at": "2026-10-15T05:40:58.533Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3301/reservations",
+        "headers": {
+          "content-type": "application/json",
+          "x-service-timestamp": "1792042858486",
+          "x-service-nonce": "PzVWI7K0m1h2-HOyVPq6ZEOMO8WZuXS2wN9znP-Raxo",
+          "x-service-signature": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthenticated"
+      },
+      "reservations_before": 1,
+      "reservations_after": 1,
+      "server_log": [
+        "[inventory] rejected internal request: replayed nonce"
+      ],
+      "pass": true
+    },
+    {
+      "name": "missing_jwt",
+      "at": "2026-10-15T05:40:58.580Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthorized"
+      },
+      "reservations_before": 1,
+      "reservations_after": 1,
+      "server_log": [
+        "[order] rejected access JWT: missing bearer token"
+      ],
+      "pass": true
+    },
+    {
+      "name": "wrong_password",
+      "at": "2026-10-15T05:40:58.644Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/login",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "username": "demo",
+          "password": "[REDACTED]"
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "invalid credentials"
+      },
+      "reservations_before": 1,
+      "reservations_after": 1,
+      "server_log": [
+        "[order] login rejected: invalid credentials"
+      ],
+      "pass": true
+    },
+    {
+      "name": "unknown_user",
+      "at": "2026-10-15T05:40:58.899Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/login",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "username": "missing",
+          "password": "[REDACTED]"
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "invalid credentials"
+      },
+      "reservations_before": 1,
+      "reservations_after": 1,
+      "server_log": [
+        "[order] login rejected: invalid credentials"
+      ],
+      "pass": true
+    },
+    {
+      "name": "login",
+      "at": "2026-10-15T05:40:59.148Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/login",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "username": "demo",
+          "password": "[REDACTED]"
+        }
+      },
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "Bearer",
+        "expires_in": 120
+      },
+      "reservations_before": 1,
+      "reservations_after": 1,
+      "server_log": [],
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "order_enough_stock",
+      "at": "2026-10-15T05:40:59.402Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 201,
+      "actual_status": 201,
+      "response": {
+        "order": {
+          "id": "o-1792042859437",
+          "user_id": "u-demo",
+          "reservation_id": "r-2",
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "reservations_before": 1,
+      "reservations_after": 2,
+      "server_log": [],
+      "token_label": "Access A",
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "order_insufficient_stock",
+      "at": "2026-10-15T05:40:59.479Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 999
+        }
+      },
+      "expected_status": 409,
+      "actual_status": 409,
+      "response": {
+        "error": "insufficient stock"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[inventory] reservation rejected: insufficient stock"
+      ],
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "jwt_wrong_signature",
+      "at": "2026-10-15T05:40:59.525Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthorized"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] rejected access JWT: invalid signature"
+      ],
+      "token_label": "Forged B",
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "jwt_alg_none",
+      "at": "2026-10-15T05:40:59.570Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthorized"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] rejected access JWT: jwt signature is required"
+      ],
+      "token_label": "Unsigned C",
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "wrong_issuer",
+      "at": "2026-10-15T05:40:59.622Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthorized"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] rejected access JWT: jwt issuer invalid. expected: block4-order-api"
+      ],
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "wrong_audience",
+      "at": "2026-10-15T05:40:59.667Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthorized"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] rejected access JWT: jwt audience invalid. expected: block4-browser"
+      ],
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "refresh_rotation",
+      "at": "2026-10-15T05:40:59.714Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/refresh",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "[REDACTED]"
+        },
+        "body": {}
+      },
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "Bearer",
+        "expires_in": 120
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [],
+      "exp": 1792042979,
+      "exp_utc": "2026-10-15T05:42:59.000Z",
+      "pass": true
+    },
+    {
+      "name": "refresh_reuse_A",
+      "at": "2026-10-15T05:40:59.761Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/refresh",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "[REDACTED]"
+        },
+        "body": {}
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "invalid refresh token"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] refresh rejected: revoked token presented; family revoked"
+      ],
+      "pass": true
+    },
+    {
+      "name": "refresh_family_B_revoked",
+      "at": "2026-10-15T05:40:59.807Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/refresh",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "[REDACTED]"
+        },
+        "body": {}
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "invalid refresh token"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] refresh rejected: revoked token presented; family revoked"
+      ],
+      "pass": true
+    },
+    {
+      "name": "new_login_before_logout",
+      "at": "2026-10-15T05:40:59.851Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/login",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "username": "demo",
+          "password": "[REDACTED]"
+        }
+      },
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "Bearer",
+        "expires_in": 120
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [],
+      "exp": 1792042980,
+      "exp_utc": "2026-10-15T05:43:00.000Z",
+      "pass": true
+    },
+    {
+      "name": "logout",
+      "at": "2026-10-15T05:41:00.103Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/logout",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "[REDACTED]"
+        },
+        "body": {}
+      },
+      "expected_status": 204,
+      "actual_status": 204,
+      "response": "",
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [],
+      "pass": true
+    },
+    {
+      "name": "refresh_after_logout",
+      "at": "2026-10-15T05:41:00.150Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/refresh",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "[REDACTED]"
+        },
+        "body": {}
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "invalid refresh token"
+      },
+      "reservations_before": 2,
+      "reservations_after": 2,
+      "server_log": [
+        "[order] refresh rejected: revoked token presented; family revoked"
+      ],
+      "pass": true
+    },
+    {
+      "name": "unexpired_access_after_logout_still_accepted",
+      "at": "2026-10-15T05:41:00.198Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 201,
+      "actual_status": 201,
+      "response": {
+        "order": {
+          "id": "o-1792042860208",
+          "user_id": "u-demo",
+          "reservation_id": "r-3",
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "reservations_before": 2,
+      "reservations_after": 3,
+      "server_log": [],
+      "token_label": "Access D",
+      "exp": 1792042980,
+      "exp_utc": "2026-10-15T05:43:00.000Z",
+      "pass": true
+    },
+    {
+      "name": "refresh_without_cookie",
+      "at": "2026-10-15T05:41:00.245Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/refresh",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {}
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "invalid refresh token"
+      },
+      "reservations_before": 3,
+      "reservations_after": 3,
+      "server_log": [
+        "[order] refresh rejected: missing refresh cookie"
+      ],
+      "pass": true
+    },
+    {
+      "name": "login_short_ttl_hook",
+      "at": "2026-10-15T05:41:00.792Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/login",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "username": "demo",
+          "password": "[REDACTED]"
+        }
+      },
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "token_type": "Bearer",
+        "expires_in": 2
+      },
+      "reservations_before": 3,
+      "reservations_after": 3,
+      "server_log": [],
+      "exp": 1792042863,
+      "exp_utc": "2026-10-15T05:41:03.000Z",
+      "pass": true
+    },
+    {
+      "name": "expired_issued_access_token",
+      "at": "2026-10-15T05:41:03.119Z",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3300/orders",
+        "headers": {
+          "content-type": "application/json",
+          "authorization": "[REDACTED]"
+        },
+        "body": {
+          "sku": "SKU-RED-CHAIR",
+          "quantity": 1
+        }
+      },
+      "expected_status": 401,
+      "actual_status": 401,
+      "response": {
+        "error": "unauthorized"
+      },
+      "reservations_before": 3,
+      "reservations_after": 3,
+      "server_log": [
+        "[order] rejected access JWT: jwt expired"
+      ],
+      "token_label": "Access E",
+      "exp": 1792042863,
+      "exp_utc": "2026-10-15T05:41:03.000Z",
+      "ttl_hook_seconds": 2,
+      "pass": true
+    }
+  ]
+}

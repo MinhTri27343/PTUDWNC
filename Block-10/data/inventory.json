@@ -1,0 +1,17 @@
+[
+  { "storeId": "q1", "productId": "p1", "available": 4 },
+  { "storeId": "q3", "productId": "p1", "available": 4 },
+  { "storeId": "q1", "productId": "p2", "available": 5 },
+  { "storeId": "q3", "productId": "p2", "available": 5 },
+  { "storeId": "bt", "productId": "p2", "available": 5 },
+  { "storeId": "q1", "productId": "p3", "available": 6 },
+  { "storeId": "bt", "productId": "p3", "available": 6 },
+  { "storeId": "q1", "productId": "p4", "available": 7 },
+  { "storeId": "q3", "productId": "p4", "available": 7 },
+  { "storeId": "bt", "productId": "p4", "available": 7 },
+  { "storeId": "q3", "productId": "p5", "available": 8 },
+  { "storeId": "bt", "productId": "p5", "available": 8 },
+  { "storeId": "q1", "productId": "p6", "available": 9 },
+  { "storeId": "q3", "productId": "p6", "available": 9 },
+  { "storeId": "bt", "productId": "p6", "available": 9 }
+]

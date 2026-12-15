@@ -1,0 +1,24 @@
+{
+  "name": "block-4-authentication-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Order/Inventory REST lab with request signing, JWT and refresh-token rotation",
+  "type": "module",
+  "scripts": {
+    "keys:generate": "node scripts/generate-env.js",
+    "example:hmac": "node scripts/hmac-example.js",
+    "start:inventory": "node src/inventory/server.js",
+    "start:order": "node src/order/server.js",
+    "start": "node src/start.js",
+    "demo:baseline": "node scripts/baseline-demo.js",
+    "test": "npm run test:integration",
+    "test:integration": "node test/bootstrap.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.8",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

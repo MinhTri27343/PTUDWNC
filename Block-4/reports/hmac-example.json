@@ -1,0 +1,13 @@
+{
+  "key_description": "Public fixture: 32 bytes each equal to 0x0b. NOT a runtime secret.",
+  "request": {
+    "method": "POST",
+    "path": "/reservations",
+    "timestamp": "1735689600000",
+    "nonce": "example-nonce",
+    "rawBody": "{\"sku\":\"SKU-RED-CHAIR\",\"quantity\":1}"
+  },
+  "body_sha256": "e5c3c8b637f8c3bd886956bd22ecead5b2f29928227c8b9b7f64080e0754d3b2",
+  "canonical_utf8": "POST\n/reservations\n1735689600000\nexample-nonce\ne5c3c8b637f8c3bd886956bd22ecead5b2f29928227c8b9b7f64080e0754d3b2",
+  "signature_base64url": "oPXpgO2sErOeTtfxCixL9dXS3etUJFNWTuhtsQwkikc"
+}

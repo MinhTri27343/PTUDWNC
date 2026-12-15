@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Block 4 · Security Demo</title>
+  <style>
+    :root{--navy:#102a43;--blue:#177ddc;--cyan:#16b9bb;--paper:#f4f8fc;--line:#d9e4f1;--ink:#162c45;--muted:#617895;--good:#087d61;--bad:#bf3942}*{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.5 system-ui,sans-serif;color:var(--ink)}header{background:linear-gradient(120deg,#0b213a,#145481);color:white;padding:42px max(24px,calc((100vw - 1050px)/2))}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1;margin:0 0 12px;letter-spacing:-.05em}header p{margin:0;color:#cae4f9;max-width:700px}.wrap{max-width:1050px;margin:0 auto;padding:28px 24px 55px}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 22px #173a5b0a}h2{margin:0 0 12px;font-size:1.25rem}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.step{border-radius:12px;padding:14px;background:white;border:1px solid var(--line)}.num{color:var(--blue);font-weight:800;font-size:.82rem}.step p{color:var(--muted);font-size:.88rem;margin:5px 0 0}label{display:block;font-weight:700;font-size:.85rem;margin:12px 0 5px}input,select{width:100%;padding:10px;border:1px solid #b9cce2;border-radius:9px;font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:750;cursor:pointer;font:inherit}button:hover{filter:brightness(.94)}button.secondary{background:#e7f0f8;color:#17415f}button.danger{background:#fff0f0;color:#a42c34;border:1px solid #ffc6c9}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.status{margin:13px 0 0;border-radius:9px;padding:10px 12px;background:#edf3f9;color:#49647f;font-size:.92rem}.status.good{background:#e5f8f0;color:var(--good)}.status.bad{background:#fff0f0;color:var(--bad)}pre{white-space:pre-wrap;word-break:break-word;margin:12px 0 0;background:#0c2034;color:#d8ecff;border-radius:11px;padding:14px;min-height:205px;font-size:.82rem}.pill{display:inline-block;border-radius:99px;background:#ddf7f2;color:#07666c;font-weight:800;font-size:.76rem;padding:3px 8px}small{color:var(--muted)}@media(max-width:720px){.grid,.steps{grid-template-columns:1fr}.wrap{padding:18px}}
+    header{padding:22px 30px}h1{font-size:2rem;margin-top:10px}.wrap{max-width:1600px;padding:22px;display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:22px;align-items:start}.controls-column{min-width:0}.controls-column .grid,.controls-column .steps{grid-template-columns:1fr!important}.controls-column>.grid{gap:16px}.inspector{position:sticky;top:18px;min-width:0;display:grid;gap:16px}.inspector pre{max-height:44vh;overflow:auto;min-height:170px;margin-bottom:0}.inspector h2{margin-bottom:8px}.inspector .card{min-width:0}.section-label{font-size:.75rem;letter-spacing:.12em;color:var(--muted);font-weight:800;margin:0 0 10px}.inspector .status{margin-top:0;overflow-wrap:anywhere}@media(max-width:850px){.wrap{grid-template-columns:1fr}.inspector{position:static}.inspector pre{max-height:none}header{padding:22px}}
+  </style>
+</head>
+<body>
+  <header><span class="pill">LIVE DEMO · BLOCK 4</span><h1>Order & Inventory Security</h1><p>Đăng nhập để tạo order hợp lệ, sau đó thử gọi thẳng Inventory để thấy request không ký bị chặn.</p></header>
+  <main class="wrap">
+    <aside class="controls-column" aria-label="Modes et scénarios de démonstration">
+    <p class="section-label">MODE & THAO TÁC DEMO</p>
+    <section class="card" style="margin-bottom:18px"><h2>Kịch bản theo mục tiêu đề bài</h2><p><small>Chạy theo thứ tự từ trên xuống. Các nút “từ chối” dùng request mô phỏng trong lab cục bộ; kết quả phải khớp status kỳ vọng hiển thị.</small></p><div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:12px"><div><b>1. Baseline</b><br><small>Bật baseline → gọi trực tiếp → 201; bật bảo vệ lại.</small><div class="row"><button class="secondary" onclick="setBaseline(true)">Bật baseline</button></div></div><div><b>2. HMAC + replay</b><br><small>Valid qua Order; thử thiếu ký, sửa body, replay, timestamp cũ.</small><div class="row"><button class="secondary" onclick="runInternal('unsigned')">Không ký</button><button class="secondary" onclick="runInternal('tampered')">Sửa body</button><button class="secondary" onclick="runInternal('replay')">Replay</button><button class="secondary" onclick="runInternal('stale')">Timestamp cũ</button></div></div><div><b>3. Key pair / kid</b><br><small>Phần mở rộng — không demo vì bản nộp chọn HMAC (đủ phần bắt buộc).</small></div><div><b>4. Login + JWT</b><br><small>Thử sai mật khẩu, đăng nhập đúng, không token, token sai/none/hết hạn.</small><div class="row"><button class="secondary" onclick="noToken()">Không token</button><button class="secondary" onclick="badToken()">alg=none</button><button class="secondary" onclick="expiredToken()">Token hết hạn</button></div></div><div><b>5. Refresh + logout</b><br><small>Đăng nhập → Refresh → Logout → Refresh lại phải 401.</small><div class="row"><button class="secondary" onclick="refreshToken()">Refresh</button></div></div><div><b>6. Evidence</b><br><small>Chạy toàn bộ bài kiểm tra trong terminal.</small><div class="row"><code>npm test</code><code>npm run demo:baseline</code></div></div></div></section>
+    <section class="steps"><article class="step"><span class="num">01 · BASELINE</span><p>Tạm tắt kiểm chữ ký để thấy lỗ hổng gọi thẳng Inventory.</p></article><article class="step"><span class="num">02 · VALID ORDER</span><p>Order API kiểm JWT rồi tự ký request sang Inventory.</p></article><article class="step"><span class="num">03 · PROTECTION</span><p>Bật lại chữ ký; cùng request trực tiếp bị trả 401.</p></article></section>
+    <section class="grid">
+      <div class="card"><h2>1. Đăng nhập</h2><label>Username<input id="username" value="demo" autocomplete="username"></label><label>Password<input id="password" value="demo-password" type="password" autocomplete="current-password"></label><div class="row"><button id="login">Đăng nhập</button><button id="logout" class="secondary" disabled>Logout</button></div><p id="loginStatus" class="status">Chưa đăng nhập.</p></div>
+      <div class="card"><h2>2. Tạo order hợp lệ</h2><label>SKU<select id="sku"><option>SKU-RED-CHAIR</option><option>SKU-BLUE-LAMP</option></select></label><label>Quantity<input id="quantity" type="number" min="1" value="1"></label><div class="row"><button id="order" disabled>Tạo order với JWT</button></div><p class="status">Kỳ vọng: <strong>201</strong>. Order API sẽ tự ký request nội bộ.</p></div>
+      <div class="card"><h2>3. Baseline → Protection</h2><p><small>Chỉ hoạt động ở lab local khi <code>DEMO_CONTROLS=true</code>. Request sau luôn gọi thẳng cổng 3001, không mang chữ ký.</small></p><div class="row"><button id="baseline" class="secondary">1. Bật baseline</button><button id="attack">2. Gọi thẳng (kỳ vọng 201)</button><button id="secure" class="secondary">3. Bật bảo vệ lại</button><button id="attackAgain" class="danger">4. Gọi lại (kỳ vọng 401)</button></div><p id="modeStatus" class="status">Bảo vệ chữ ký đang bật.</p></div>
+    </section>
+    </aside>
+    <section class="inspector" aria-label="Request và response">
+      <div class="card"><p class="section-label">REQUEST GỬI ĐI</p><h2>Request</h2><p id="requestTarget" class="status">Chọn thao tác demo ở cột bên trái.</p><pre id="requestOutput">Chưa có request.</pre><small>Mật khẩu, access token và refresh cookie được che khi hiển thị.</small></div>
+      <div class="card"><p class="section-label">RESPONSE NHẬN VỀ</p><h2>Response</h2><pre id="output" aria-live="polite">Sẵn sàng để demo.</pre></div>
+    </section>
+  </main>
+  <script>
+    let accessToken = null;
+    const $ = id => document.getElementById(id);
+    const redact = (value) => JSON.parse(JSON.stringify(value, (key, entry) => /^(password|access_token|refresh_token|authorization|cookie|set-cookie)$/i.test(key) ? '[đã che]' : entry));
+    const output = (title, response, data) => $('output').textContent = `${title}\nHTTP ${response.status} ${response.statusText}\n\n${JSON.stringify(redact(data), null, 2)}`;
+    async function jsonFetch(url, options) {
+      const method = options?.method ?? 'GET';
+      const endpoint = new URL(url, location.origin);
+      let payload = options?.body ?? null;
+      try { payload = JSON.parse(payload); } catch {}
+      const headers = Object.fromEntries(new Headers(options?.headers).entries());
+      const details = { method, url: endpoint.href, headers: redact(headers), body: redact(payload) };
+      if (endpoint.pathname === '/refresh' || endpoint.pathname === '/logout') details.cookie = 'Trình duyệt tự gửi cookie HttpOnly nếu có; JavaScript không đọc được giá trị.';
+      if (endpoint.pathname.startsWith('/demo/security-scenarios/')) details.note = 'Đây là request điều khiển demo. Order API sẽ gửi request kiểm thử sang Inventory; Response phân biệt status của Inventory và lớp điều khiển.';
+      $('requestTarget').textContent = `${method} ${endpoint.pathname}`;
+      $('requestOutput').textContent = JSON.stringify(details, null, 2);
+      $('output').textContent = `Đang gửi ${options?.method ?? 'GET'} ${url}…`;
+      try {
+        const response = await fetch(url, options);
+        let data; try { data = await response.json(); } catch { data = { message: response.statusText }; }
+        return { response, data };
+      } catch (error) {
+        $('output').textContent = `Không nhận được phản hồi cho ${url}\n${error.message}\nKiểm tra API đang chạy và địa chỉ localhost. Đây là lỗi mạng/CORS, chưa có HTTP status từ API.`;
+        throw error;
+      }
+    }
+    const body = () => ({ sku: $('sku').value, quantity: Number($('quantity').value) });
+    $('login').onclick = async () => { const {response,data}=await jsonFetch('/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}); if(response.ok){accessToken=data.access_token;$('order').disabled=false;$('logout').disabled=false;$('loginStatus').className='status good';$('loginStatus').textContent='Đăng nhập thành công. Access JWT chỉ giữ trong bộ nhớ UI.';}else{$('loginStatus').className='status bad';$('loginStatus').textContent='Đăng nhập thất bại.';} output('LOGIN',response,data); };
+    $('order').onclick = async () => { const {response,data}=await jsonFetch('/orders',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${accessToken}`},body:JSON.stringify(body())}); output('VALID ORDER: Browser → Order → Inventory',response,data); };
+    async function directInventory(title) { const {response,data}=await jsonFetch('http://localhost:3001/reservations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body())}); output(title,response,data); }
+    async function setBaseline(enabled) { const {response,data}=await jsonFetch('http://localhost:3001/demo/baseline-mode',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled})}); output(enabled?'BASELINE MODE: verification temporarily disabled':'PROTECTION RESTORED: verification enabled',response,data); const state=$('modeStatus'); if(response.ok){state.className=enabled?'status bad':'status good';state.textContent=enabled?'Baseline đang bật: bấm “Gọi thẳng (kỳ vọng 201)” để chứng minh lỗ hổng.':'Bảo vệ đã bật lại: bấm “Gọi lại (kỳ vọng 401)”.';} }
+    async function runInternal(name) {
+      const {response,data}=await jsonFetch(`/demo/security-scenarios/${name}`,{method:'POST'});
+      if (!response.ok) { output(`Không chạy được kịch bản ${name}`,response,data); return; }
+      $('output').textContent = `KIỂM THỬ INVENTORY: ${name}\nStatus thực tế từ Inventory: ${JSON.stringify(data.actual)}\nKỳ vọng: ${JSON.stringify(data.expected)}\n\n${JSON.stringify(data, null, 2)}\n\nĐây là một request thử riêng. Nút Tạo order với JWT vẫn luôn gửi request có chữ ký.`;
+    }
+    async function noToken() { const {response,data}=await jsonFetch('/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body())}); output('MỤC TIÊU 4: gọi Order không có JWT',response,data); }
+    async function badToken() { const none=`${btoa('{"alg":"none","typ":"JWT"}').replaceAll('=','')}.${btoa('{"sub":"u-demo"}').replaceAll('=','')}.`; const {response,data}=await jsonFetch('/orders',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${none}`},body:JSON.stringify(body())}); output('MỤC TIÊU 4: JWT alg=none',response,data); }
+    async function expiredToken() { const issued=await jsonFetch('/demo/expired-access-token',{}); const {response,data}=await jsonFetch('/orders',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${issued.data.access_token}`},body:JSON.stringify(body())}); output('MỤC TIÊU 4: JWT hết hạn',response,data); }
+    async function refreshToken() { const {response,data}=await jsonFetch('/refresh',{method:'POST'}); if(response.ok) accessToken=data.access_token; output('MỤC TIÊU 5: refresh token',response,data); }
+    $('baseline').onclick = () => setBaseline(true); $('secure').onclick = () => setBaseline(false); $('attack').onclick = () => directInventory('BASELINE: direct Inventory request without signature'); $('attackAgain').onclick = () => directInventory('PROTECTED: direct Inventory request without signature');
+    $('logout').onclick = async () => { const {response,data}=await jsonFetch('/logout',{method:'POST'}); accessToken=null;$('order').disabled=true;$('logout').disabled=true;$('loginStatus').className='status';$('loginStatus').textContent='Đã logout. Access token đã phát vẫn chỉ hết hạn sau exp.';output('LOGOUT',response,data); };
+  </script>
+</body>
+</html>

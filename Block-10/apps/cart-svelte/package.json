@@ -1,0 +1,19 @@
+{
+  "name": "@shoplite/cart-svelte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5176 --strictPort",
+    "build": "svelte-check --tsconfig ./tsconfig.json && vite build",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@shoplite/contracts": "*",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "vite": "^6.1.0",
+    "typescript": "^5.7.3",
+    "svelte": "^5.19.9",
+    "svelte-check": "^4.1.4"
+  }
+}
